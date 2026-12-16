@@ -158,6 +158,28 @@
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
         })();
     </script>
+    <script>
+        // Kunci tombol kirim setelah form dikirim, supaya tidak terkirim dua kali saat koneksi lambat.
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (e.defaultPrevented || form.id === 'filter-form') return;
+            // Ditunda agar nilai tombol (mis. action=acc) tetap ikut terkirim.
+            setTimeout(function () {
+                form.querySelectorAll('button[type="submit"], button:not([type])').forEach(function (b) {
+                    b.disabled = true;
+                    b.classList.add('opacity-60', 'cursor-wait');
+                });
+            }, 0);
+        });
+        // Tombol Kembali di browser memulihkan halaman dari cache: aktifkan lagi tombolnya.
+        window.addEventListener('pageshow', function (e) {
+            if (!e.persisted) return;
+            document.querySelectorAll('button.cursor-wait').forEach(function (b) {
+                b.disabled = false;
+                b.classList.remove('opacity-60', 'cursor-wait');
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

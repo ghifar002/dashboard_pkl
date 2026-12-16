@@ -65,7 +65,24 @@ class VideoController extends Controller
 
     public function store(VideoRequest $request, VideoWorkflow $workflow): RedirectResponse
     {
-        $video = $workflow->create($request->validated(), $request->user());
+        $data = $request->validated();
+
+        // Cegah video ganda kalau tombol Simpan terklik berkali-kali saat koneksi lambat.
+        $duplicate = Video::query()
+            ->where('created_by', $request->user()->id)
+            ->where('title', $data['title'])
+            ->where('brief', $data['brief'])
+            ->where('drive_link', $data['drive_link'])
+            ->where('created_at', '>=', now()->subMinutes(2))
+            ->exists();
+
+        if ($duplicate) {
+            return redirect()
+                ->route('videos.index')
+                ->with('status', 'Video "'.$data['title'].'" sudah dijadwalkan barusan, jadi tidak dibuat dua kali.');
+        }
+
+        $video = $workflow->create($data, $request->user());
 
         return redirect()
             ->route('videos.index')
