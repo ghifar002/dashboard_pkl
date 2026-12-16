@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EditorSentController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SettingsController;
@@ -42,6 +43,7 @@ Route::middleware('auth')->group(function () {
 
     // ---- Editor ----
     Route::middleware('role:editor')->group(function () {
+        Route::get('/terkirim', EditorSentController::class)->name('sent');
         Route::post('/videos/{video}/mulai', [VideoWorkflowController::class, 'start'])->name('videos.start');
         Route::post('/videos/{video}/kirim', [VideoWorkflowController::class, 'submit'])->name('videos.submit');
     });

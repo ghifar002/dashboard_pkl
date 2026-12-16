@@ -54,22 +54,18 @@ class DashboardController extends Controller
         ]);
     }
 
+    /** Antrean Kerja Editor: video yang perlu dikerjakan, dikelompokkan per tanggal deadline. */
     private function editor(Request $request): View
     {
-        $user = $request->user();
         $today = Carbon::today();
         $work = VideoStatus::editorWorkValues();
         $soonLimit = $today->copy()->addDays(2)->toDateString();
 
-        $mine = fn () => Video::query(); // editor tunggal: semua video antreannya
-
         $counts = [
-            'aktif' => $mine()->whereIn('status', $work)->count(),
-            'revisi' => $mine()->where('status', VideoStatus::Revisi->value)->count(),
-            'tinggi' => $mine()->whereIn('status', $work)->where('priority', 'tinggi')->count(),
-            'mepet' => $mine()->whereIn('status', $work)->where('deadline', '<=', $soonLimit)->count(),
-            'menunggu' => $mine()->where('status', VideoStatus::MenungguReview->value)->count(),
-            'selesai' => $mine()->where('status', VideoStatus::Selesai->value)->count(),
+            'aktif' => Video::query()->whereIn('status', $work)->count(),
+            'revisi' => Video::query()->where('status', VideoStatus::Revisi->value)->count(),
+            'tinggi' => Video::query()->whereIn('status', $work)->where('priority', 'tinggi')->count(),
+            'mepet' => Video::query()->whereIn('status', $work)->where('deadline', '<=', $soonLimit)->count(),
         ];
 
         $filter = (string) $request->query('filter', 'aktif');
@@ -77,36 +73,30 @@ class DashboardController extends Controller
             $filter = 'aktif';
         }
 
-        $query = $mine()->with('creator:id,name');
+        $query = Video::query()->with('logs');
 
-        if ($filter === 'aktif') {
-            $query->whereIn('status', $work)->orderByUrgency();
-        } elseif ($filter === 'revisi') {
-            $query->where('status', VideoStatus::Revisi->value)->orderByUrgency();
-        } elseif ($filter === 'tinggi') {
-            $query->whereIn('status', $work)->where('priority', 'tinggi')->orderByUrgency();
-        } elseif ($filter === 'mepet') {
-            $query->whereIn('status', $work)->where('deadline', '<=', $soonLimit)->orderByUrgency();
-        } elseif ($filter === 'menunggu') {
-            $query->where('status', VideoStatus::MenungguReview->value)->orderBy('submitted_at');
-        } else {
-            $query->where('status', VideoStatus::Selesai->value)->orderByDesc('completed_at');
-        }
+        match ($filter) {
+            'revisi' => $query->where('status', VideoStatus::Revisi->value),
+            'tinggi' => $query->whereIn('status', $work)->where('priority', 'tinggi'),
+            'mepet' => $query->whereIn('status', $work)->where('deadline', '<=', $soonLimit),
+            default => $query->whereIn('status', $work),
+        };
 
-        $kpi = [
-            'aktif' => $counts['aktif'],
-            'revisi' => $counts['revisi'],
-            'mepet' => $counts['mepet'],
-            'done_week' => $mine()->where('status', VideoStatus::Selesai->value)
-                ->whereBetween('completed_at', [$today->copy()->startOfWeek(), $today->copy()->endOfWeek()])
-                ->count(),
-        ];
+        // Per tanggal (terdekat dulu, yang terlambat otomatis paling kiri); di dalam tanggal, prioritas tinggi dulu.
+        $videos = $query->orderBy('deadline')
+            ->orderByRaw("CASE priority WHEN 'tinggi' THEN 0 WHEN 'sedang' THEN 1 ELSE 2 END")
+            ->orderBy('id')
+            ->limit(200)
+            ->get();
+
+        $groups = $videos->groupBy(fn (Video $v) => $v->deadline->toDateString());
 
         return view('dashboard.editor', [
-            'videos' => $query->paginate(8)->withQueryString(),
+            'videos' => $videos,
+            'groups' => $groups,
+            'totals' => Video::dateTotals($groups->keys()->all()),
             'counts' => $counts,
             'filter' => $filter,
-            'kpi' => $kpi,
         ]);
     }
 }

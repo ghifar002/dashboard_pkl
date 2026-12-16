@@ -22,8 +22,7 @@ class VideoWorkflowController extends Controller
 
         $workflow->start($video, $request->user(), $data['note'] ?? null);
 
-        return redirect()
-            ->route('videos.show', $video)
+        return $this->backTo($request, $video)
             ->with('status', 'Status diubah menjadi "Dikerjakan". Selamat mengedit!');
     }
 
@@ -38,8 +37,7 @@ class VideoWorkflowController extends Controller
 
         $workflow->submit($video, $request->user(), $data['result_link'], $data['note'] ?? null);
 
-        return redirect()
-            ->route('videos.show', $video)
+        return $this->backTo($request, $video)
             ->with('status', 'Hasil edit terkirim ke SVP untuk direview.');
     }
 
@@ -66,5 +64,13 @@ class VideoWorkflowController extends Controller
             : route('videos.show', $video);
 
         return redirect($target)->with('status', $message);
+    }
+
+    /** Dari antrean kerja (kartu) kembali ke antrean; selain itu ke halaman detail video. */
+    private function backTo(Request $request, Video $video): RedirectResponse
+    {
+        return $request->input('from') === 'queue'
+            ? redirect()->route('dashboard')
+            : redirect()->route('videos.show', $video);
     }
 }

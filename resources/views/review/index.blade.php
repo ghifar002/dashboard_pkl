@@ -33,8 +33,8 @@
                         @endphp
 
                         <article class="rounded-md bg-surface-container-high border border-outline-variant overflow-hidden">
-                            {{-- Kartu bisa dilipat: yang terlihat saat tertutup hanya prioritas, judul, dan keterangan singkat. --}}
-                            <details class="group/card" open>
+                            {{-- Kartu bisa dilipat dan tertutup secara bawaan agar ringkas; terbuka otomatis kalau ada galat validasi. --}}
+                            <details class="group/card" @if ($failedHere) open @endif>
                                 <summary class="block cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric-blue">
                                     <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $video->priority->badgeClasses() }}">
                                         <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>

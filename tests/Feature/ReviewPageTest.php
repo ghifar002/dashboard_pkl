@@ -50,4 +50,33 @@ class ReviewPageTest extends TestCase
 
         $this->assertSame(VideoStatus::Selesai, $video->fresh()->status);
     }
+
+    public function test_editor_queue_shows_videos_and_sent_page_works(): void
+    {
+        $editor = User::factory()->editor()->create();
+        Video::factory()->create(['title' => 'Antrean Satu', 'status' => VideoStatus::Baru->value]);
+        Video::factory()->create([
+            'title' => 'Sudah Terkirim',
+            'status' => VideoStatus::MenungguReview->value,
+            'submitted_at' => now(),
+        ]);
+
+        $this->actingAs($editor)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Antrean Satu')
+            ->assertSee('Mulai Kerjakan')
+            ->assertDontSee('Sudah Terkirim');
+
+        $this->actingAs($editor)->get(route('sent'))
+            ->assertOk()
+            ->assertSee('Sudah Terkirim')
+            ->assertDontSee('Antrean Satu');
+    }
+
+    public function test_svp_cannot_open_editor_sent_page(): void
+    {
+        $svp = User::factory()->svp()->create();
+
+        $this->actingAs($svp)->get(route('sent'))->assertForbidden();
+    }
 }

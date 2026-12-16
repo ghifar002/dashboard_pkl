@@ -58,6 +58,10 @@
             </div>
         </div>
 
+        @if (isset($actions) && $actions->isNotEmpty())
+            <div class="relative z-10">{{ $actions }}</div>
+        @endif
+
         <div class="flex flex-wrap items-center {{ $showDate ? 'justify-between' : 'justify-end' }} gap-3 pt-3 border-t border-outline-variant">
             @if ($showDate)
                 <div class="flex items-center gap-2 text-on-surface-variant">

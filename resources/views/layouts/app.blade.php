@@ -10,6 +10,7 @@
         ]
         : [
             ['route' => 'dashboard', 'match' => ['dashboard', 'videos.show'], 'icon' => 'video_library', 'label' => 'Antrean Kerja'],
+            ['route' => 'sent', 'match' => ['sent'], 'icon' => 'outbox', 'label' => 'Terkirim'],
         ];
 
     $linkBase = 'flex items-center gap-3 px-4 py-2.5 rounded-full font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue';
@@ -178,6 +179,32 @@
                 b.disabled = false;
                 b.classList.remove('opacity-60', 'cursor-wait');
             });
+        });
+    </script>
+    <script>
+        // Tautan dengan data-swap="id-elemen": ganti isi elemen itu tanpa memuat ulang seluruh halaman.
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest('a[data-swap]');
+            if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+            var region = document.getElementById(a.getAttribute('data-swap'));
+            if (!region) return;
+            e.preventDefault();
+
+            var url = a.href;
+            region.setAttribute('aria-busy', 'true');
+            region.classList.add('opacity-40');
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' }, credentials: 'same-origin' })
+                .then(function (res) { if (!res.ok || res.redirected) throw new Error('bad'); return res.text(); })
+                .then(function (html) {
+                    var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById(region.id);
+                    if (!fresh) throw new Error('no region');
+                    region.innerHTML = fresh.innerHTML;
+                    history.replaceState(null, '', url);
+                    region.removeAttribute('aria-busy');
+                    region.classList.remove('opacity-40');
+                    if (window.initBoards) window.initBoards(region);
+                })
+                .catch(function () { window.location.href = url; });
         });
     </script>
     <script>
