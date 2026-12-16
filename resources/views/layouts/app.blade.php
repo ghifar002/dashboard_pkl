@@ -6,7 +6,6 @@
             ['route' => 'dashboard', 'match' => ['dashboard'], 'icon' => 'home', 'label' => 'Dashboard'],
             ['route' => 'videos.index', 'match' => ['videos.index', 'videos.show'], 'icon' => 'calendar_month', 'label' => 'Penjadwalan'],
             ['route' => 'review.index', 'match' => ['review.index'], 'icon' => 'rate_review', 'label' => 'Review', 'badge' => $attentionCount ?? 0],
-            ['route' => 'progress', 'match' => ['progress'], 'icon' => 'bar_chart', 'label' => 'Progres'],
         ]
         : [
             ['route' => 'dashboard', 'match' => ['dashboard', 'videos.show'], 'icon' => 'video_library', 'label' => 'Antrean Kerja'],
@@ -203,6 +202,7 @@
                     region.removeAttribute('aria-busy');
                     region.classList.remove('opacity-40');
                     if (window.initBoards) window.initBoards(region);
+                    region.dispatchEvent(new CustomEvent('swapped', { bubbles: true }));
                 })
                 .catch(function () { window.location.href = url; });
         });

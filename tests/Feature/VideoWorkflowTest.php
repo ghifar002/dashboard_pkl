@@ -144,7 +144,7 @@ class VideoWorkflowTest extends TestCase
         $editor = User::factory()->editor()->create();
 
         $this->actingAs($editor)->get(route('videos.index'))->assertForbidden();
-        $this->actingAs($editor)->get(route('progress'))->assertForbidden();
+        $this->actingAs($editor)->get(route('review.index'))->assertForbidden();
     }
 
     public function test_guests_are_sent_to_login(): void

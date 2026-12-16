@@ -50,9 +50,9 @@ class PagesTest extends TestCase
         $this->get(route('videos.index'))->assertOk()->assertSee('Video Uji');
         $this->get(route('videos.index', ['q' => 'tidak-ada', 'status' => 'semua']))->assertOk()->assertSee('Tidak ada video yang cocok');
         $this->get(route('videos.show', $video))->assertOk()->assertSee('Minta Revisi');
-        $this->get(route('progress'))->assertOk();
-        $this->get(route('progress', ['periode' => 'hari', 'tanggal' => now()->toDateString()]))->assertOk();
-        $this->get(route('progress', ['tanggal' => 'bukan-tanggal']))->assertOk();
+        $this->get(route('dashboard', ['periode' => 'minggu']))->assertOk();
+        $this->get(route('dashboard', ['periode' => 'hari', 'tanggal' => now()->toDateString()]))->assertOk();
+        $this->get(route('dashboard', ['tanggal' => 'bukan-tanggal']))->assertOk();
         $this->get(route('settings'))->assertOk();
     }
 

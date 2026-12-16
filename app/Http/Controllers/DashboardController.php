@@ -14,44 +14,58 @@ class DashboardController extends Controller
     public function __invoke(Request $request, ProgressReport $progress): View
     {
         return $request->user()->isSvp()
-            ? $this->svp($progress)
+            ? $this->svp($request, $progress)
             : $this->editor($request);
     }
 
-    private function svp(ProgressReport $progress): View
+    /** Dashboard SVP: yang perlu tindakan sekarang + laporan per hari/minggu. */
+    private function svp(Request $request, ProgressReport $progress): View
     {
         $today = Carbon::today();
 
-        $kpi = [
+        $attention = [
             'review' => Video::where('status', VideoStatus::MenungguReview->value)->count(),
-            'working' => Video::whereIn('status', [VideoStatus::Baru->value, VideoStatus::Dikerjakan->value])->count(),
-            'revision' => Video::where('status', VideoStatus::Revisi->value)->count(),
             'overdue' => Video::active()->where('deadline', '<', $today->toDateString())->count(),
-            'done_week' => Video::where('status', VideoStatus::Selesai->value)
-                ->whereBetween('completed_at', [$today->copy()->startOfWeek(), $today->copy()->endOfWeek()])
+            'soon' => Video::active()
+                ->whereBetween('deadline', [$today->toDateString(), $today->copy()->addDays(2)->toDateString()])
                 ->count(),
         ];
 
-        $awaiting = Video::where('status', VideoStatus::MenungguReview->value)
-            ->with('editor:id,name')
-            ->orderBy('submitted_at')
-            ->limit(6)
-            ->get();
+        $period = $request->query('periode') === 'hari' ? 'hari' : 'minggu';
+        $anchor = $this->anchor((string) $request->query('tanggal', ''));
+        $report = $progress->build($period, $anchor);
 
-        // Video yang masih di tangan Editor, diurutkan dari yang paling mendesak.
-        $urgent = Video::query()
-            ->whereIn('status', VideoStatus::editorWorkValues())
-            ->with('editor:id,name')
-            ->orderByUrgency()
-            ->limit(4)
-            ->get();
+        $step = $period === 'hari'
+            ? fn (Carbon $d, int $n) => $d->copy()->addDays($n)
+            : fn (Carbon $d, int $n) => $d->copy()->addWeeks($n);
 
         return view('dashboard.svp', [
-            'kpi' => $kpi,
-            'awaiting' => $awaiting,
-            'urgent' => $urgent,
-            'today' => $progress->build('hari', $today),
+            'attention' => $attention,
+            'report' => $report,
+            'period' => $period,
+            'anchor' => $anchor,
+            'prev' => $step($anchor, -1)->toDateString(),
+            'next' => $step($anchor, 1)->toDateString(),
+            'chart' => [
+                'labels' => array_column($report['series'], 'label'),
+                'submitted' => array_column($report['series'], 'submitted'),
+                'approved' => array_column($report['series'], 'approved'),
+                'unfinished' => array_column($report['series'], 'unfinished'),
+            ],
         ]);
+    }
+
+    private function anchor(string $value): Carbon
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+            try {
+                return Carbon::createFromFormat('!Y-m-d', $value);
+            } catch (\Throwable) {
+                // jatuh ke hari ini
+            }
+        }
+
+        return Carbon::today();
     }
 
     /** Antrean Kerja Editor: video yang perlu dikerjakan, dikelompokkan per tanggal deadline. */

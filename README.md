@@ -10,7 +10,7 @@ SVP menjadwalkan video, Editor mengerjakan, SVP me-review (revisi / ACC) — sem
 | Editor bingung video mana yang prioritas | Antrean kerja diurutkan otomatis: **terlambat → prioritas tertinggi → deadline terdekat**, bernomor 1, 2, 3 |
 | Tidak tahu mana yang mepet deadline | Label "Terlambat 2 hari", "Deadline hari ini/besok", filter **Mepet deadline** |
 | Link Drive bahan tercecer | Setiap kartu video membawa link Drive-nya sendiri |
-| SVP tidak bisa memantau progres | Halaman **Progres**: dikirim / di-ACC / revisi / belum beres, **per hari & per minggu**, total & per editor, plus grafik |
+| SVP tidak bisa memantau progres | Bagian **Laporan** di Dashboard: dikirim / di-ACC / revisi / belum beres, **per hari & per minggu**, total & per editor, plus grafik |
 | Catatan revisi tenggelam di chat | Setiap perubahan status punya **catatan** dan tersimpan di riwayat video |
 
 ## Alur kerja
@@ -32,7 +32,7 @@ SVP jadwalkan ──▶ baru ──▶ dikerjakan ──▶ menunggu_review ─�
 
 | Peran | Halaman |
 |---|---|
-| SVP | Dashboard (yang perlu direview, yang mendesak, aktivitas), Penjadwalan (tambah + daftar dengan cari/filter/urut/paginasi/hapus massal), Detail video, Progres |
+| SVP | Dashboard (yang perlu tindakan + laporan per hari/minggu), Review (ACC/revisi per tanggal), Penjadwalan (tambah + daftar dengan cari/filter/urut/paginasi/hapus massal), Detail video, Progres |
 | Editor | Antrean Kerja (filter: aktif, revisi, prioritas tinggi, mepet deadline, menunggu review, selesai), Detail video |
 | Keduanya | Pengaturan (ganti kata sandi), mode gelap/terang, lonceng jumlah video yang menunggu tindakan |
 
