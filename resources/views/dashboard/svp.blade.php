@@ -67,7 +67,7 @@
                 @else
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
                         @foreach ($urgent as $video)
-                            <x-video-card :video="$video" :show-editor="true" />
+                            <x-video-card :video="$video" />
                         @endforeach
                     </div>
                 @endif

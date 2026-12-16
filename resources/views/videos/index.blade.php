@@ -4,7 +4,14 @@
 
 @php
     $priorityOptions = \App\Enums\Priority::options();
-    $statusOptions = ['aktif' => 'Belum selesai', 'semua' => 'Semua status'] + \App\Enums\VideoStatus::options();
+    // Cukup lima pilihan yang benar-benar dipakai SVP.
+    $statusOptions = [
+        'aktif' => 'Belum selesai',
+        'menunggu_review' => 'Perlu direview',
+        'revisi' => 'Sedang direvisi',
+        'selesai' => 'Selesai',
+        'semua' => 'Semua',
+    ];
     $sortOptions = [
         'deadline_asc' => 'Deadline terdekat',
         'deadline_desc' => 'Deadline terjauh',
@@ -67,26 +74,31 @@
                 <span class="material-symbols-outlined text-electric-blue text-headline-md" aria-hidden="true">calendar_month</span>
                 <h2 class="font-headline text-headline-md text-on-surface">Daftar Video Terjadwal</h2>
             </div>
-            <span role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums shrink-0">
+            <span id="video-count" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums shrink-0">
                 {{ $videos->total() }} Video
             </span>
         </header>
 
-        <form method="GET" action="{{ route('videos.index') }}" role="search" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 items-end">
-            <x-input name="q" label="Cari" :value="$filters['q']" :old="false" placeholder="Judul atau briefing..." class="xl:col-span-2" />
-            <x-select name="status" label="Status" :options="$statusOptions" :value="$filters['status']" :old="false" />
-            <x-select name="prioritas" label="Prioritas" :options="$priorityOptions" placeholder="Semua prioritas" :value="$filters['priority']" :old="false" />
-            <x-select name="urut" label="Urutkan" :options="$sortOptions" :value="$filters['sort']" :old="false" />
-            <x-select name="per" label="Per halaman" :options="$perOptions" :value="$filters['per']" :old="false" />
+        <form id="filter-form" method="GET" action="{{ route('videos.index') }}" role="search" class="flex flex-col gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 items-end">
+                <x-input name="q" label="Cari" :value="$filters['q']" :old="false" placeholder="Judul atau briefing..." class="xl:col-span-2" autocomplete="off" />
+                <x-select name="status" label="Status" :options="$statusOptions" :value="$filters['status']" :old="false" />
+                <x-select name="prioritas" label="Prioritas" :options="$priorityOptions" placeholder="Semua prioritas" :value="$filters['priority']" :old="false" />
+                <x-select name="urut" label="Urutkan" :options="$sortOptions" :value="$filters['sort']" :old="false" />
+                <x-select name="per" label="Per halaman" :options="$perOptions" :value="$filters['per']" :old="false" />
+            </div>
 
-            <div class="sm:col-span-2 xl:col-span-6 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <x-button type="submit" size="sm" icon="search">Terapkan</x-button>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div id="filter-reset-slot" class="min-h-9 flex items-center">
                     @if ($isFiltered)
-                        <x-button size="sm" variant="ghost" icon="restart_alt" :href="route('videos.index')">Reset</x-button>
+                        <x-button size="sm" variant="ghost" icon="restart_alt" :href="route('videos.index')" data-reset-filters>Reset filter</x-button>
                     @endif
                 </div>
-                <x-button id="toggle-select-mode-btn" size="sm" variant="secondary" icon="check_box" aria-pressed="false">Pilih</x-button>
+                <div class="flex items-center gap-2">
+                    {{-- Tanpa JavaScript, filter tetap bisa dipakai lewat tombol ini. --}}
+                    <noscript><x-button type="submit" size="sm" icon="search">Terapkan</x-button></noscript>
+                    <x-button id="toggle-select-mode-btn" size="sm" variant="secondary" icon="check_box" aria-pressed="false">Pilih</x-button>
+                </div>
             </div>
         </form>
 
@@ -108,36 +120,42 @@
             </form>
         </div>
 
-        @if ($videos->isEmpty())
-            <x-empty-state icon="search_off" :title="$isFiltered ? 'Tidak ada video yang cocok' : 'Belum ada video dijadwalkan'">
-                {{ $isFiltered ? 'Coba ubah kata kunci atau filter, atau reset filter.' : 'Isi form di atas untuk menjadwalkan video pertama.' }}
-            </x-empty-state>
-        @else
-            <div id="schedule-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-                @foreach ($videos as $video)
-                    <x-video-card :video="$video" :selectable="true" :show-editor="true" />
-                @endforeach
-            </div>
-        @endif
+        <div id="list-region" tabindex="-1" class="flex flex-col gap-gutter-lg outline-none transition-opacity duration-state-change ease-state-change">
+            @if ($videos->isEmpty())
+                <x-empty-state icon="search_off" :title="$isFiltered ? 'Tidak ada video yang cocok' : 'Belum ada video dijadwalkan'">
+                    {{ $isFiltered ? 'Coba ubah kata kunci atau filter, atau reset filter.' : 'Isi form di atas untuk menjadwalkan video pertama.' }}
+                </x-empty-state>
+            @else
+                <div id="schedule-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                    @foreach ($videos as $video)
+                        <x-video-card :video="$video" :selectable="true" />
+                    @endforeach
+                </div>
+            @endif
 
-        <x-pagination :paginator="$videos" />
+            <x-pagination :paginator="$videos" />
+        </div>
     </article>
 @endsection
 
 @push('scripts')
 <script>
     (function () {
-        var list = document.getElementById('schedule-list');
-        if (!list) return;
-
+        var form = document.getElementById('filter-form');
+        var region = document.getElementById('list-region');
+        var countBadge = document.getElementById('video-count');
+        var resetSlot = document.getElementById('filter-reset-slot');
         var toggleBtn = document.getElementById('toggle-select-mode-btn');
         var cancelBtn = document.getElementById('cancel-select-mode-btn');
         var bar = document.getElementById('bulk-bar');
         var deleteBtn = document.getElementById('bulk-delete-btn');
         var countText = document.getElementById('selected-count-text');
         var selectAll = document.getElementById('select-all-checkbox');
+        var selectMode = false;
 
-        function boxes() { return Array.prototype.slice.call(list.querySelectorAll('.bulk-cb')); }
+        // ---------- Mode Pilih (hapus massal) ----------
+        function list() { return region.querySelector('#schedule-list'); }
+        function boxes() { return Array.prototype.slice.call(region.querySelectorAll('.bulk-cb')); }
 
         function update() {
             var all = boxes();
@@ -148,7 +166,9 @@
         }
 
         function setMode(on) {
-            list.classList.toggle('select-mode', on);
+            selectMode = on;
+            var l = list();
+            if (l) l.classList.toggle('select-mode', on);
             bar.hidden = !on;
             toggleBtn.setAttribute('aria-pressed', String(on));
             boxes().forEach(function (c) { c.hidden = !on; if (!on) c.checked = false; });
@@ -163,19 +183,98 @@
             update();
         });
 
-        list.addEventListener('change', function (e) {
+        region.addEventListener('change', function (e) {
             if (e.target.classList.contains('bulk-cb')) update();
         });
 
         // Di mode Pilih, klik kartu = centang/hapus centang.
-        list.addEventListener('click', function (e) {
-            if (!list.classList.contains('select-mode')) return;
+        region.addEventListener('click', function (e) {
+            if (!selectMode || !list()) return;
             var inner = e.target.closest('a, input, button');
             if (inner && !inner.classList.contains('card-link')) return;
             var card = e.target.closest('article');
             var box = card ? card.querySelector('.bulk-cb') : null;
             if (box) { box.checked = !box.checked; update(); e.preventDefault(); }
         });
+
+        // ---------- Filter langsung, tanpa muat ulang halaman ----------
+        var controller = null;
+        var timer = null;
+
+        function currentUrl() {
+            var params = new URLSearchParams(new FormData(form));
+            Array.from(params.keys()).forEach(function (k) { if (params.get(k) === '') params.delete(k); });
+            var qs = params.toString();
+            return form.getAttribute('action') + (qs ? '?' + qs : '');
+        }
+
+        function load(url, opts) {
+            opts = opts || {};
+            if (controller) controller.abort();
+            controller = new AbortController();
+            region.setAttribute('aria-busy', 'true');
+            region.classList.add('opacity-60');
+
+            fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+                credentials: 'same-origin',
+                signal: controller.signal
+            }).then(function (res) {
+                if (!res.ok || res.redirected) throw new Error('bad response');
+                return res.text();
+            }).then(function (html) {
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var newRegion = doc.getElementById('list-region');
+                if (!newRegion) throw new Error('no region');
+
+                region.innerHTML = newRegion.innerHTML;
+                var newCount = doc.getElementById('video-count');
+                if (newCount) countBadge.textContent = newCount.textContent;
+                var newReset = doc.getElementById('filter-reset-slot');
+                if (newReset) resetSlot.innerHTML = newReset.innerHTML;
+
+                history.replaceState(null, '', url);
+                setMode(selectMode);
+                region.removeAttribute('aria-busy');
+                region.classList.remove('opacity-60');
+                if (opts.focusList) { region.focus({ preventScroll: true }); region.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            }).catch(function (err) {
+                if (err && err.name === 'AbortError') return;
+                window.location.href = url; // cadangan: muat halaman biasa
+            });
+        }
+
+        function apply() { clearTimeout(timer); load(currentUrl()); }
+
+        form.addEventListener('change', function (e) {
+            if (e.target.tagName === 'SELECT') apply();
+        });
+        form.addEventListener('input', function (e) {
+            if (e.target.name === 'q') { clearTimeout(timer); timer = setTimeout(apply, 300); }
+        });
+        form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
+
+        // Paginasi tanpa muat ulang.
+        region.addEventListener('click', function (e) {
+            var a = e.target.closest('nav[aria-label="Paginasi"] a');
+            if (!a) return;
+            e.preventDefault();
+            load(a.getAttribute('href'), { focusList: true });
+        });
+
+        // Reset filter.
+        document.addEventListener('click', function (e) {
+            var r = e.target.closest('[data-reset-filters]');
+            if (!r) return;
+            e.preventDefault();
+            form.elements['q'].value = '';
+            form.elements['status'].value = 'aktif';
+            form.elements['prioritas'].value = '';
+            form.elements['urut'].value = 'deadline_asc';
+            apply();
+        });
+
+        update();
     })();
 </script>
 @endpush
