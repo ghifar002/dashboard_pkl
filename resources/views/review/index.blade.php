@@ -32,34 +32,41 @@
                             $failedHere = (int) old('_review_id') === $video->id;
                         @endphp
 
-                        <article class="rounded-md bg-surface-container-high border border-outline-variant overflow-hidden flex flex-col">
-                            <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $video->priority->badgeClasses() }}">
-                                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>
-                                <span>Prioritas {{ $video->priority->label() }}</span>
-                            </div>
-
-                            <div class="p-gutter-md flex flex-col gap-3">
-                                <div class="flex flex-col gap-1.5">
-                                    <h4 class="font-title text-title-lg text-on-surface break-words">
-                                        <a href="{{ route('videos.show', $video) }}" class="rounded hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">{{ $video->title }}</a>
-                                    </h4>
-                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-body-sm text-on-surface-variant">
-                                        <span class="inline-flex items-center gap-1">
-                                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
-                                            Dikirim {{ $video->submitted_at?->diffForHumans() ?? '—' }}
+                        <article class="rounded-md bg-surface-container-high border border-outline-variant overflow-hidden">
+                            {{-- Kartu bisa dilipat: yang terlihat saat tertutup hanya prioritas, judul, dan keterangan singkat. --}}
+                            <details class="group/card" open>
+                                <summary class="block cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric-blue">
+                                    <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $video->priority->badgeClasses() }}">
+                                        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>
+                                        <span>Prioritas {{ $video->priority->label() }}</span>
+                                        <span class="ml-auto inline-flex items-center gap-1 normal-case tracking-normal">
+                                            <span class="group-open/card:hidden">Buka</span>
+                                            <span class="hidden group-open/card:inline">Tutup</span>
+                                            <span class="material-symbols-outlined text-[20px] transition-transform group-open/card:rotate-180" aria-hidden="true">expand_more</span>
                                         </span>
-                                        @if ($video->revision_count > 0)
-                                            <span class="inline-flex items-center gap-1">
-                                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
-                                                {{ $video->revision_count }}x revisi
-                                            </span>
-                                        @endif
-                                        @if ($chip)
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md {{ $chip['classes'] }}">{{ $chip['text'] }}</span>
-                                        @endif
                                     </div>
-                                </div>
 
+                                    <div class="px-gutter-md pt-gutter-md pb-3 flex flex-col gap-1.5">
+                                        <h4 class="font-title text-title-lg text-on-surface break-words">{{ $video->title }}</h4>
+                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-body-sm text-on-surface-variant">
+                                            <span class="inline-flex items-center gap-1">
+                                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                                                Dikirim {{ $video->submitted_at?->diffForHumans() ?? '—' }}
+                                            </span>
+                                            @if ($video->revision_count > 0)
+                                                <span class="inline-flex items-center gap-1">
+                                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
+                                                    {{ $video->revision_count }}x revisi
+                                                </span>
+                                            @endif
+                                            @if ($chip)
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md {{ $chip['classes'] }}">{{ $chip['text'] }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </summary>
+
+                                <div class="px-gutter-md pb-gutter-md flex flex-col gap-3">
                                 @if ($submission?->note)
                                     <div role="note" class="rounded-md bg-surface-container-low border border-outline-variant px-3 py-2">
                                         <p class="font-label text-label-md text-on-surface-variant">Catatan dari {{ $submission->user?->name ?? 'Editor' }}</p>
@@ -80,6 +87,7 @@
                                         <x-button size="sm" icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
                                     @endif
                                     <x-button size="sm" variant="secondary" icon="folder_open" :href="$video->drive_link" target="_blank" rel="noopener noreferrer">Bahan mentah</x-button>
+                                    <x-button size="sm" variant="ghost" icon="info" :href="route('videos.show', $video)">Detail</x-button>
                                 </div>
 
                                 <form method="POST" action="{{ route('videos.review', $video) }}" class="review-form flex flex-col gap-3 pt-3 border-t border-outline-variant">
@@ -103,7 +111,8 @@
                                         <x-button type="submit" name="action" value="acc" variant="success" icon="check_circle" data-confirm="ACC video &quot;{{ $video->title }}&quot; dan tandai selesai? Ini tidak bisa dibatalkan.">ACC</x-button>
                                     </div>
                                 </form>
-                            </div>
+                                </div>
+                            </details>
                         </article>
                     @endforeach
                 </x-date-column>
