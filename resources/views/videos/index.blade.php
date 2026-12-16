@@ -120,20 +120,30 @@
             </form>
         </div>
 
-        <div id="list-region" tabindex="-1" class="flex flex-col gap-gutter-lg outline-none transition-opacity duration-state-change ease-state-change">
-            @if ($videos->isEmpty())
-                <x-empty-state icon="search_off" :title="$isFiltered ? 'Tidak ada video yang cocok' : 'Belum ada video dijadwalkan'">
-                    {{ $isFiltered ? 'Coba ubah kata kunci atau filter, atau reset filter.' : 'Isi form di atas untuk menjadwalkan video pertama.' }}
-                </x-empty-state>
-            @else
-                <div id="schedule-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-                    @foreach ($videos as $video)
-                        <x-video-card :video="$video" :selectable="true" />
-                    @endforeach
-                </div>
-            @endif
+        <div class="relative">
+            <div id="list-region" tabindex="-1" class="flex flex-col gap-gutter-lg outline-none transition-opacity duration-state-change ease-state-change">
+                @if ($videos->isEmpty())
+                    <x-empty-state icon="search_off" :title="$isFiltered ? 'Tidak ada video yang cocok' : 'Belum ada video dijadwalkan'">
+                        {{ $isFiltered ? 'Coba ubah kata kunci atau filter, atau reset filter.' : 'Isi form di atas untuk menjadwalkan video pertama.' }}
+                    </x-empty-state>
+                @else
+                    <div id="schedule-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                        @foreach ($videos as $video)
+                            <x-video-card :video="$video" :selectable="true" />
+                        @endforeach
+                    </div>
+                @endif
 
-            <x-pagination :paginator="$videos" />
+                <x-pagination :paginator="$videos" />
+            </div>
+
+            {{-- Animasi loading saat filter diterapkan --}}
+            <div id="list-loading" hidden class="absolute inset-x-0 top-24 z-20 flex flex-col items-center gap-2 pointer-events-none">
+                <div role="status" class="flex flex-col items-center gap-2 px-5 py-4 rounded-lg bg-surface-container border border-outline-variant shadow-xl">
+                    <span class="block w-9 h-9 rounded-full border-4 border-primary/25 border-t-primary animate-spin motion-reduce:animate-none" aria-hidden="true"></span>
+                    <span class="font-label text-label-md text-on-surface-variant">Memuat...</span>
+                </div>
+            </div>
         </div>
     </article>
 @endsection
@@ -143,6 +153,7 @@
     (function () {
         var form = document.getElementById('filter-form');
         var region = document.getElementById('list-region');
+        var loading = document.getElementById('list-loading');
         var countBadge = document.getElementById('video-count');
         var resetSlot = document.getElementById('filter-reset-slot');
         var toggleBtn = document.getElementById('toggle-select-mode-btn');
@@ -213,7 +224,8 @@
             if (controller) controller.abort();
             controller = new AbortController();
             region.setAttribute('aria-busy', 'true');
-            region.classList.add('opacity-60');
+            region.classList.add('opacity-40');
+            loading.hidden = false;
 
             fetch(url, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
@@ -236,7 +248,8 @@
                 history.replaceState(null, '', url);
                 setMode(selectMode);
                 region.removeAttribute('aria-busy');
-                region.classList.remove('opacity-60');
+                region.classList.remove('opacity-40');
+                loading.hidden = true;
                 if (opts.focusList) { region.focus({ preventScroll: true }); region.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
             }).catch(function (err) {
                 if (err && err.name === 'AbortError') return;

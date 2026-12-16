@@ -46,7 +46,7 @@ class VideoWorkflow
         });
     }
 
-    /** Editor mulai mengerjakan (dari Baru atau dari Revisi). */
+    /** Editor mulai mengerjakan (dari Belum dikerjakan atau dari Revisi). */
     public function start(Video $video, User $editor, ?string $note = null): Video
     {
         return $this->transition(

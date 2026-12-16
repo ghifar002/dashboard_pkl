@@ -16,7 +16,7 @@ enum VideoStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Baru => 'Baru',
+            self::Baru => 'Belum dikerjakan',
             self::Dikerjakan => 'Dikerjakan',
             self::MenungguReview => 'Menunggu Review',
             self::Revisi => 'Revisi',
@@ -27,7 +27,7 @@ enum VideoStatus: string
     public function icon(): string
     {
         return match ($this) {
-            self::Baru => 'fiber_new',
+            self::Baru => 'hourglass_empty',
             self::Dikerjakan => 'edit',
             self::MenungguReview => 'rate_review',
             self::Revisi => 'replay',

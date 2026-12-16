@@ -13,7 +13,7 @@
     <section aria-label="Ringkasan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-gutter-md">
         <x-stat-card label="Perlu direview" :value="$kpi['review']" icon="rate_review" tone="info" hint="Menunggu keputusan Anda"
                      :href="route('videos.index', ['status' => 'menunggu_review'])" />
-        <x-stat-card label="Sedang dikerjakan" :value="$kpi['working']" icon="edit" tone="default" hint="Baru + dikerjakan"
+        <x-stat-card label="Sedang dikerjakan" :value="$kpi['working']" icon="edit" tone="default" hint="Belum dikerjakan + dikerjakan"
                      :href="route('videos.index', ['status' => 'aktif'])" />
         <x-stat-card label="Dalam revisi" :value="$kpi['revision']" icon="replay" tone="warning" hint="Dikembalikan ke editor"
                      :href="route('videos.index', ['status' => 'revisi'])" />

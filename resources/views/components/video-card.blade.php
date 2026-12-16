@@ -7,11 +7,10 @@
 @php
     $chip = $video->deadlineChip();
     $priority = $video->priority;
-    $isHigh = $priority === \App\Enums\Priority::Tinggi;
 @endphp
 
-{{-- Prioritas ditandai pita warna di atas kartu; prioritas tinggi juga diberi garis tepi merah. --}}
-<article class="relative rounded-md bg-surface-container-high border {{ $isHigh ? 'border-error' : 'border-outline-variant hover:border-electric-blue' }} overflow-hidden flex flex-col transition-colors duration-state-change ease-state-change">
+{{-- Prioritas ditandai pita warna di atas kartu. --}}
+<article class="relative rounded-md bg-surface-container-high border border-outline-variant hover:border-electric-blue overflow-hidden flex flex-col transition-colors duration-state-change ease-state-change">
     <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $priority->badgeClasses() }}">
         <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>
         <span>Prioritas {{ $priority->label() }}</span>
