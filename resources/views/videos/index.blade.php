@@ -32,11 +32,11 @@
             <h2 class="font-headline text-headline-md text-on-surface">Tambah Data Jadwal</h2>
         </header>
 
-        @if ($editors->isEmpty())
+        @unless ($hasEditor)
             <div role="alert" class="rounded-md bg-warning-container text-on-warning-container px-4 py-3 font-body text-body-md">
-                Belum ada akun Editor. Buat akun Editor lebih dulu (lihat README, bagian "Akun pengguna") agar video bisa ditugaskan.
+                Belum ada akun Editor. Buat akun Editor lebih dulu (lihat README, bagian "Akun pengguna") agar video bisa masuk ke antrean editor.
             </div>
-        @endif
+        @endunless
 
         <form method="POST" action="{{ route('videos.store') }}" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
             @csrf
@@ -47,12 +47,9 @@
 
             <x-select name="priority" label="Status Video — Prioritas" required :options="$priorityOptions" value="sedang" />
 
-            <x-select name="assigned_to" label="Kirim ke Editor" required :options="$editors" placeholder="Pilih editor"
-                      :value="$editors->count() === 1 ? $editors->keys()->first() : null" />
-
-            <x-input name="drive_link" type="url" label="Bahan Video (Link Google Drive)" required class="md:col-span-2"
-                     placeholder="https://drive.google.com/drive/folders/..."
-                     hint="Pastikan akses link sudah dibagikan ke editor." />
+            <x-input name="drive_link" type="url" label="Bahan Video (Link)" required class="md:col-span-2"
+                     placeholder="https://..."
+                     hint="Link dari mana saja (Google Drive, Dropbox, dll). Pastikan akses sudah dibagikan ke editor." />
 
             <x-textarea name="brief" label="Briefing" required rows="3" class="md:col-span-2"
                         placeholder="Tuliskan arahan konsep, poin utama, durasi, dan catatan editing..." />

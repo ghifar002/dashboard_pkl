@@ -7,15 +7,15 @@ use App\Models\Video;
 
 class VideoPolicy
 {
-    /** SVP melihat semua video; Editor hanya video yang ditugaskan kepadanya. */
+    /** SVP dan Editor boleh melihat semua video. */
     public function view(User $user, Video $video): bool
     {
-        return $user->isSvp() || ($user->isEditor() && $video->assigned_to === $user->id);
+        return $user->isSvp() || $user->isEditor();
     }
 
-    /** Hanya Editor yang ditugaskan yang boleh mengerjakan/mengirim video. */
+    /** Hanya Editor yang boleh mengerjakan/mengirim video. */
     public function work(User $user, Video $video): bool
     {
-        return $user->isEditor() && $video->assigned_to === $user->id;
+        return $user->isEditor();
     }
 }

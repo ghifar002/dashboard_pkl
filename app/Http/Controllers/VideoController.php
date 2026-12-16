@@ -58,7 +58,7 @@ class VideoController extends Controller
 
         return view('videos.index', [
             'videos' => $query->paginate($per)->withQueryString(),
-            'editors' => $this->editors(),
+            'hasEditor' => $this->hasEditor(),
             'filters' => compact('q', 'status', 'priority', 'sort', 'per'),
         ]);
     }
@@ -72,7 +72,7 @@ class VideoController extends Controller
             ->with('status', 'Video "'.$video->title.'" dijadwalkan dan langsung dikirim ke editor.');
     }
 
-    /** Detail video: SVP (semua) dan Editor (hanya miliknya). */
+    /** Detail video: SVP dan Editor boleh melihat semua video. */
     public function show(Request $request, Video $video): View
     {
         Gate::authorize('view', $video);
@@ -86,7 +86,6 @@ class VideoController extends Controller
         return view('videos.show', [
             'video' => $video,
             'latestRevision' => $latestRevision,
-            'editors' => $request->user()->isSvp() ? $this->editors() : collect(),
         ]);
     }
 
@@ -130,12 +129,8 @@ class VideoController extends Controller
             ->with('status', $count.' video dihapus.');
     }
 
-    /** @return \Illuminate\Support\Collection<int, string> id => nama */
-    private function editors()
+    private function hasEditor(): bool
     {
-        return User::query()
-            ->where('role', Role::Editor->value)
-            ->orderBy('name')
-            ->pluck('name', 'id');
+        return User::query()->where('role', Role::Editor->value)->exists();
     }
 }

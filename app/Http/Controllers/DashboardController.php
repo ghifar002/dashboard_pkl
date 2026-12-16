@@ -61,7 +61,7 @@ class DashboardController extends Controller
         $work = VideoStatus::editorWorkValues();
         $soonLimit = $today->copy()->addDays(2)->toDateString();
 
-        $mine = fn () => Video::query()->where('assigned_to', $user->id);
+        $mine = fn () => Video::query(); // editor tunggal: semua video antreannya
 
         $counts = [
             'aktif' => $mine()->whereIn('status', $work)->count(),

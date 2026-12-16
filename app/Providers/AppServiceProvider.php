@@ -46,19 +46,18 @@ class AppServiceProvider extends ServiceProvider
                 $count = Video::where('status', VideoStatus::MenungguReview->value)->count();
                 $url = route('videos.index', ['status' => VideoStatus::MenungguReview->value]);
             } elseif ($user?->isEditor()) {
-                $count = Video::where('assigned_to', $user->id)
+                $count = Video::query()
                     ->whereIn('status', [VideoStatus::Baru->value, VideoStatus::Revisi->value])
                     ->count();
             }
 
             // Isi notifikasi: aktivitas terbaru dari orang lain.
-            // SVP melihat semua video, Editor hanya video yang ditugaskan kepadanya.
+            // Editor hanya satu, jadi keduanya melihat aktivitas semua video.
             $notifications = collect();
             if ($user) {
                 $notifications = VideoLog::query()
                     ->with(['video:id,title', 'user:id,name'])
                     ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $user->id))
-                    ->when($user->isEditor(), fn ($q) => $q->whereHas('video', fn ($v) => $v->where('assigned_to', $user->id)))
                     ->latest()
                     ->orderByDesc('id')
                     ->limit(8)

@@ -80,19 +80,22 @@ class ProgressReport
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        $editorRows = $editors->map(function (User $editor) use ($logs, $unfinished) {
+        $single = $editors->count() === 1; // editor tunggal: semua video dihitung miliknya
+        $editorRows = $editors->map(function (User $editor) use ($logs, $unfinished, $single) {
+            $mine = fn ($video) => $single || $video?->assigned_to === $editor->id;
+
             return [
                 'editor' => $editor,
                 'submitted' => $logs
                     ->filter(fn (VideoLog $l) => $l->to_status === VideoStatus::MenungguReview && $l->user_id === $editor->id)
                     ->count(),
                 'approved' => $logs
-                    ->filter(fn (VideoLog $l) => $l->to_status === VideoStatus::Selesai && $l->video?->assigned_to === $editor->id)
+                    ->filter(fn (VideoLog $l) => $l->to_status === VideoStatus::Selesai && $mine($l->video))
                     ->count(),
                 'revisions' => $logs
-                    ->filter(fn (VideoLog $l) => $l->to_status === VideoStatus::Revisi && $l->video?->assigned_to === $editor->id)
+                    ->filter(fn (VideoLog $l) => $l->to_status === VideoStatus::Revisi && $mine($l->video))
                     ->count(),
-                'unfinished' => $unfinished->where('assigned_to', $editor->id)->count(),
+                'unfinished' => $unfinished->filter(fn ($v) => $mine($v))->count(),
             ];
         });
 

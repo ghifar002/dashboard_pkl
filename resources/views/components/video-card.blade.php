@@ -56,7 +56,7 @@
         <a href="{{ $video->drive_link }}" target="_blank" rel="noopener noreferrer"
            class="relative z-10 inline-flex items-center gap-1.5 text-on-primary-container hover:underline font-label text-label-md rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
-            <span>Bahan Video (Google Drive)</span>
+            <span>Bahan Video</span>
             <span class="material-symbols-outlined text-body-md" aria-hidden="true">open_in_new</span>
             <span class="sr-only">(buka di tab baru)</span>
         </a>

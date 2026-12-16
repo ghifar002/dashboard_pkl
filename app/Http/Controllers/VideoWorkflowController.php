@@ -32,7 +32,7 @@ class VideoWorkflowController extends Controller
         Gate::authorize('work', $video);
 
         $data = $request->validate([
-            'result_link' => ['required', 'string', 'max:500', 'url:https'],
+            'result_link' => ['required', 'string', 'max:500', 'url:http,https'],
             'note' => ['nullable', 'string', 'max:2000'],
         ]);
 

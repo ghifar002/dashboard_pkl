@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Role;
 use App\Enums\VideoStatus;
 use App\Models\User;
 use App\Models\Video;
@@ -20,12 +21,17 @@ use Illuminate\Validation\ValidationException;
  */
 class VideoWorkflow
 {
-    /** SVP menjadwalkan video baru dan langsung menugaskannya ke Editor. */
+    /** SVP menjadwalkan video baru; otomatis masuk ke antrean Editor. */
     public function create(array $data, User $svp): Video
     {
         return DB::transaction(function () use ($data, $svp) {
             $video = new Video($data);
             $video->created_by = $svp->id;
+            // Editor hanya satu: video otomatis masuk ke editor tersebut.
+            $video->assigned_to = User::query()
+                ->where('role', Role::Editor->value)
+                ->orderBy('id')
+                ->value('id');
             $video->status = VideoStatus::Baru;
             $video->save();
 

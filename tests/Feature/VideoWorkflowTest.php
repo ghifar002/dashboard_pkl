@@ -42,20 +42,20 @@ class VideoWorkflowTest extends TestCase
         $this->assertDatabaseHas('video_logs', ['video_id' => $video->id, 'to_status' => 'baru']);
     }
 
-    public function test_drive_link_must_be_a_google_drive_https_link(): void
+    public function test_link_can_be_any_http_or_https_url_but_not_other_schemes(): void
     {
         $svp = User::factory()->svp()->create();
         $editor = User::factory()->editor()->create();
 
         $this->actingAs($svp)
             ->post(route('videos.store'), $this->payload($editor, ['drive_link' => 'https://example.com/folder']))
-            ->assertSessionHasErrors('drive_link');
+            ->assertSessionHasNoErrors();
 
         $this->actingAs($svp)
-            ->post(route('videos.store'), $this->payload($editor, ['drive_link' => 'http://drive.google.com/drive/folders/abc']))
+            ->post(route('videos.store'), $this->payload($editor, ['drive_link' => 'javascript:alert(1)']))
             ->assertSessionHasErrors('drive_link');
 
-        $this->assertSame(0, Video::count());
+        $this->assertSame(1, Video::count());
     }
 
     public function test_new_schedule_cannot_have_a_past_deadline(): void
@@ -130,14 +130,13 @@ class VideoWorkflowTest extends TestCase
         $this->assertSame(VideoStatus::Dikerjakan, $video->fresh()->status);
     }
 
-    public function test_editor_cannot_touch_videos_assigned_to_someone_else(): void
+    public function test_editor_sees_videos_even_without_an_assignment(): void
     {
-        $other = User::factory()->editor()->create();
-        $intruder = User::factory()->editor()->create();
-        $video = Video::factory()->create(['assigned_to' => $other->id]);
+        $editor = User::factory()->editor()->create();
+        $video = Video::factory()->create(['assigned_to' => null, 'title' => 'Tanpa Penugasan']);
 
-        $this->actingAs($intruder)->get(route('videos.show', $video))->assertForbidden();
-        $this->actingAs($intruder)->post(route('videos.start', $video))->assertForbidden();
+        $this->actingAs($editor)->get(route('dashboard'))->assertOk()->assertSee('Tanpa Penugasan');
+        $this->actingAs($editor)->get(route('videos.show', $video))->assertOk();
     }
 
     public function test_editor_cannot_use_svp_pages(): void
