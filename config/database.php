@@ -33,9 +33,12 @@ return [
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'require'),
             // Transaction pooler Supabase (port 6543) tidak mendukung prepared statement.
-            'options' => env('DB_EMULATE_PREPARES', false)
-                ? [PDO::ATTR_EMULATE_PREPARES => true]
-                : [],
+            'options' => array_filter([
+                PDO::ATTR_EMULATE_PREPARES => env('DB_EMULATE_PREPARES', false) ?: null,
+                // Pakai ulang koneksi antar-request: menghemat jabat tangan SSL ke Supabase
+                // yang terasa lambat kalau server database jauh dari server aplikasi.
+                PDO::ATTR_PERSISTENT => env('DB_PERSISTENT', false) ?: null,
+            ], fn ($v) => $v !== null),
         ],
 
     ],
