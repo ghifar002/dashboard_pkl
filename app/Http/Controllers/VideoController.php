@@ -9,6 +9,7 @@ use App\Http\Requests\VideoRequest;
 use App\Models\User;
 use App\Models\Video;
 use App\Services\VideoWorkflow;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -16,17 +17,16 @@ use Illuminate\View\View;
 
 class VideoController extends Controller
 {
-    /** Penjadwalan (SVP): form tambah + daftar video dengan pencarian, filter, urutan, paginasi. */
+    /** Penjadwalan (SVP): form tambah + papan video per tanggal deadline, dengan pencarian dan filter. */
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', 'aktif');
         $priority = (string) $request->query('prioritas', '');
         $sort = (string) $request->query('urut', 'deadline_asc');
-        $per = (int) $request->query('per', 8);
-        $per = in_array($per, [4, 8, 12, 24], true) ? $per : 8;
+        $sort = in_array($sort, ['deadline_asc', 'deadline_desc'], true) ? $sort : 'deadline_asc';
 
-        $query = Video::query()->with('editor:id,name');
+        $query = Video::query();
 
         if ($q !== '') {
             $like = '%'.mb_strtolower($q).'%';
@@ -46,20 +46,28 @@ class VideoController extends Controller
             $query->where('priority', $priority);
         }
 
-        $priorityCase = "CASE priority WHEN 'tinggi' THEN 0 WHEN 'sedang' THEN 1 ELSE 2 END";
+        // Urut per tanggal; di dalam satu tanggal, prioritas tinggi lebih dulu.
+        $query->orderBy('deadline', $sort === 'deadline_desc' ? 'desc' : 'asc')
+            ->orderByRaw("CASE priority WHEN 'tinggi' THEN 0 WHEN 'sedang' THEN 1 ELSE 2 END")
+            ->orderBy('id');
 
-        match ($sort) {
-            'deadline_desc' => $query->orderByDesc('deadline')->orderByRaw($priorityCase),
-            'prioritas_desc' => $query->orderByRaw($priorityCase)->orderBy('deadline'),
-            'prioritas_asc' => $query->orderByRaw($priorityCase.' DESC')->orderBy('deadline'),
-            'terbaru' => $query->orderByDesc('created_at')->orderByDesc('id'),
-            default => $query->orderBy('deadline')->orderByRaw($priorityCase),
-        };
+        $videos = $query->limit(300)->get();
+        $groups = $videos->groupBy(fn (Video $v) => $v->deadline->toDateString());
+
+        // Jumlah selesai/total per tanggal, dihitung dari semua video (bukan hanya yang lolos filter).
+        $totals = Video::query()
+            ->whereIn('deadline', $groups->keys()->all())
+            ->selectRaw("deadline, count(*) as total, sum(case when status = 'selesai' then 1 else 0 end) as done")
+            ->groupBy('deadline')
+            ->get()
+            ->keyBy(fn ($row) => Carbon::parse($row->getRawOriginal('deadline'))->toDateString());
 
         return view('videos.index', [
-            'videos' => $query->paginate($per)->withQueryString(),
+            'videos' => $videos,
+            'groups' => $groups,
+            'totals' => $totals,
             'hasEditor' => $this->hasEditor(),
-            'filters' => compact('q', 'status', 'priority', 'sort', 'per'),
+            'filters' => compact('q', 'status', 'priority', 'sort'),
         ]);
     }
 

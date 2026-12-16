@@ -2,6 +2,7 @@
     'video',
     'selectable' => false,   // checkbox untuk hapus massal (halaman Penjadwalan)
     'rank' => null,          // nomor urutan kerja (untuk Editor)
+    'showDate' => true,      // false = tanggal sudah ada di judul kolom (papan per tanggal)
 ])
 
 @php
@@ -57,11 +58,13 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-outline-variant">
-            <div class="flex items-center gap-2 text-on-surface-variant">
-                <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">event</span>
-                <span class="font-mono text-mono-sm tabular-nums"><span class="sr-only">Deadline: </span>{{ $video->deadlineLabel() }}</span>
-            </div>
+        <div class="flex flex-wrap items-center {{ $showDate ? 'justify-between' : 'justify-end' }} gap-3 pt-3 border-t border-outline-variant">
+            @if ($showDate)
+                <div class="flex items-center gap-2 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">event</span>
+                    <span class="font-mono text-mono-sm tabular-nums"><span class="sr-only">Deadline: </span>{{ $video->deadlineLabel() }}</span>
+                </div>
+            @endif
             <a href="{{ $video->drive_link }}" target="_blank" rel="noopener noreferrer"
                class="relative z-10 inline-flex items-center gap-1.5 text-on-primary-container hover:underline font-label text-label-md rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
