@@ -44,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
 
             if ($user?->isSvp()) {
                 $count = Video::where('status', VideoStatus::MenungguReview->value)->count();
-                $url = route('videos.index', ['status' => VideoStatus::MenungguReview->value]);
+                $url = route('review.index');
             } elseif ($user?->isEditor()) {
                 $count = Video::query()
                     ->whereIn('status', [VideoStatus::Baru->value, VideoStatus::Revisi->value])

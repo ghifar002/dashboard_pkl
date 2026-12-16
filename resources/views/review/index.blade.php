@@ -1,0 +1,130 @@
+@extends('layouts.app')
+
+@section('title', 'Review')
+
+@section('content')
+    <section aria-label="Judul halaman" class="flex flex-col gap-1">
+        <h1 class="font-headline text-headline-lg text-on-surface text-balance">Review</h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+            Hasil edit yang menunggu keputusan Anda. Yang paling mendesak ada di paling atas.
+        </p>
+    </section>
+
+    @if ($videos->isEmpty())
+        <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg">
+            <x-empty-state icon="done_all" title="Tidak ada yang menunggu review">
+                Hasil edit yang dikirim editor akan muncul di sini.
+            </x-empty-state>
+        </article>
+    @else
+        <p role="status" class="font-label text-label-lg text-on-surface tabular-nums">{{ $videos->total() }} video menunggu review</p>
+
+        <div class="flex flex-col gap-gutter-md max-w-4xl">
+            @foreach ($videos as $video)
+                @php
+                    $chip = $video->deadlineChip();
+                    $submission = $video->logs->last(fn ($l) => $l->to_status === \App\Enums\VideoStatus::MenungguReview);
+                    $failedHere = (int) old('_review_id') === $video->id;
+                @endphp
+
+                <article class="rounded-lg bg-surface-container border border-outline-variant overflow-hidden flex flex-col">
+                    <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $video->priority->badgeClasses() }}">
+                        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>
+                        <span>Prioritas {{ $video->priority->label() }}</span>
+                    </div>
+
+                    <div class="p-gutter-lg flex flex-col gap-gutter-md">
+                        <div class="flex flex-col gap-2">
+                            <h2 class="font-headline text-headline-md text-on-surface text-balance">
+                                <a href="{{ route('videos.show', $video) }}" class="rounded hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">{{ $video->title }}</a>
+                            </h2>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-body text-body-sm text-on-surface-variant">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                                    Dikirim {{ $video->submitted_at?->diffForHumans() ?? '—' }}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event</span>
+                                    <span class="sr-only">Deadline:</span>{{ $video->deadlineLabel() }}
+                                </span>
+                                @if ($video->revision_count > 0)
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
+                                        Sudah {{ $video->revision_count }}x revisi
+                                    </span>
+                                @endif
+                                @if ($chip)
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md {{ $chip['classes'] }}">{{ $chip['text'] }}</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        @if ($submission?->note)
+                            <div role="note" class="rounded-md bg-surface-container-low border border-outline-variant px-4 py-3">
+                                <p class="font-label text-label-md text-on-surface-variant">Catatan dari {{ $submission->user?->name ?? 'Editor' }}</p>
+                                <p class="font-body text-body-md text-on-surface whitespace-pre-line break-words">{{ $submission->note }}</p>
+                            </div>
+                        @endif
+
+                        <details class="group">
+                            <summary class="cursor-pointer select-none inline-flex items-center gap-1.5 font-label text-label-lg text-on-primary-container rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
+                                <span class="material-symbols-outlined text-title-lg transition-transform group-open:rotate-90" aria-hidden="true">chevron_right</span>
+                                Lihat briefing
+                            </summary>
+                            <p class="font-body text-body-md text-on-surface whitespace-pre-line break-words pt-2 pl-7">{{ $video->brief }}</p>
+                        </details>
+
+                        <div class="flex flex-wrap gap-3">
+                            @if ($video->result_link)
+                                <x-button icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
+                            @endif
+                            <x-button variant="secondary" icon="folder_open" :href="$video->drive_link" target="_blank" rel="noopener noreferrer">Bahan mentah</x-button>
+                        </div>
+
+                        <form method="POST" action="{{ route('videos.review', $video) }}" class="review-form flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+                            @csrf
+                            <input type="hidden" name="from" value="review">
+                            <input type="hidden" name="_review_id" value="{{ $video->id }}">
+
+                            <div class="flex flex-col gap-1.5">
+                                <label for="note-{{ $video->id }}" class="font-label text-label-lg text-on-surface">Catatan</label>
+                                <textarea id="note-{{ $video->id }}" name="note" rows="2" maxlength="2000"
+                                          placeholder="Wajib diisi jika meminta revisi. Mis. tolong naikkan volume musik dan perpendek intro."
+                                          @if ($failedHere) aria-invalid="true" aria-describedby="note-{{ $video->id }}-error" @endif
+                                          class="w-full px-3.5 py-2.5 rounded-md bg-surface-container-low border {{ $failedHere ? 'border-error' : 'border-outline' }} text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-electric-blue">{{ $failedHere ? old('note') : '' }}</textarea>
+                                @if ($failedHere && $errors->has('note'))
+                                    <p id="note-{{ $video->id }}-error" class="font-body text-body-sm text-error">{{ $errors->first('note') }}</p>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-wrap justify-end gap-3">
+                                <x-button type="submit" name="action" value="revisi" variant="secondary" icon="replay">Minta Revisi</x-button>
+                                <x-button type="submit" name="action" value="acc" variant="success" icon="check_circle" data-confirm="ACC video &quot;{{ $video->title }}&quot; dan tandai selesai? Ini tidak bisa dibatalkan.">ACC</x-button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <x-pagination :paginator="$videos" />
+    @endif
+@endsection
+
+@push('scripts')
+<script>
+    (function () {
+        document.querySelectorAll('.review-form').forEach(function (form) {
+            var note = form.querySelector('textarea[name="note"]');
+            form.querySelectorAll('button[name="action"]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    // Catatan wajib hanya saat minta revisi.
+                    note.required = btn.value === 'revisi';
+                    var msg = btn.getAttribute('data-confirm');
+                    if (msg && !window.confirm(msg)) e.preventDefault();
+                });
+            });
+        });
+    })();
+</script>
+@endpush

@@ -60,8 +60,11 @@ class VideoWorkflowController extends Controller
             $message = 'Video di-ACC dan ditandai selesai.';
         }
 
-        return redirect()
-            ->route('videos.show', $video)
-            ->with('status', $message);
+        // Dari halaman Review, kembali ke antrean supaya bisa lanjut ke video berikutnya.
+        $target = $request->input('from') === 'review'
+            ? route('review.index')
+            : route('videos.show', $video);
+
+        return redirect($target)->with('status', $message);
     }
 }

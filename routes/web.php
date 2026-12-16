@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProgressController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\VideoController;
 use App\Http\Controllers\VideoWorkflowController;
@@ -35,6 +36,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/videos/{video}', [VideoController::class, 'update'])->name('videos.update');
         Route::delete('/videos/{video}', [VideoController::class, 'destroy'])->name('videos.destroy');
         Route::post('/videos/{video}/review', [VideoWorkflowController::class, 'review'])->name('videos.review');
+        Route::get('/review', ReviewController::class)->name('review.index');
         Route::get('/progres', ProgressController::class)->name('progress');
     });
 

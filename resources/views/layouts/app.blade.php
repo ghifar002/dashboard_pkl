@@ -5,6 +5,7 @@
         ? [
             ['route' => 'dashboard', 'match' => ['dashboard'], 'icon' => 'home', 'label' => 'Dashboard'],
             ['route' => 'videos.index', 'match' => ['videos.index', 'videos.show'], 'icon' => 'calendar_month', 'label' => 'Penjadwalan'],
+            ['route' => 'review.index', 'match' => ['review.index'], 'icon' => 'rate_review', 'label' => 'Review', 'badge' => $attentionCount ?? 0],
             ['route' => 'progress', 'match' => ['progress'], 'icon' => 'bar_chart', 'label' => 'Progres'],
         ]
         : [
@@ -47,6 +48,11 @@
                            class="{{ $linkBase }} {{ $active ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface' }}">
                             <span class="material-symbols-outlined text-title-lg" @if ($active) style="font-variation-settings: 'FILL' 1;" @endif aria-hidden="true">{{ $item['icon'] }}</span>
                             <span>{{ $item['label'] }}</span>
+                            @if (($item['badge'] ?? 0) > 0)
+                                <span class="ml-auto inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full font-label text-label-sm tabular-nums {{ $active ? 'bg-on-primary text-primary' : 'bg-error text-on-error' }}">
+                                    {{ $item['badge'] }}<span class="sr-only"> menunggu review</span>
+                                </span>
+                            @endif
                         </a>
                     @endforeach
 
