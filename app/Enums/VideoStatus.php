@@ -38,11 +38,32 @@ enum VideoStatus: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Baru => 'bg-surface-container-low text-on-surface-variant border border-outline-variant',
+            self::Baru => 'bg-surface-container-low text-on-surface border border-outline',
             self::Dikerjakan => 'bg-primary-container text-on-primary-container',
             self::MenungguReview => 'bg-secondary-container text-on-secondary-container',
             self::Revisi => 'bg-warning-container text-on-warning-container',
             self::Selesai => 'bg-success-container text-on-success-container',
+        };
+    }
+
+    /** Tahap alur kerja untuk bilah progres: 0 = belum mulai ... 3 = selesai. */
+    public function stage(): int
+    {
+        return match ($this) {
+            self::Baru => 0,
+            self::Dikerjakan, self::Revisi => 1,
+            self::MenungguReview => 2,
+            self::Selesai => 3,
+        };
+    }
+
+    /** Warna segmen bilah progres yang terisi. */
+    public function progressClass(): string
+    {
+        return match ($this) {
+            self::Revisi => 'bg-warning',
+            self::Selesai => 'bg-success',
+            default => 'bg-primary',
         };
     }
 

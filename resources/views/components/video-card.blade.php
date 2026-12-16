@@ -7,11 +7,15 @@
 @php
     $chip = $video->deadlineChip();
     $priority = $video->priority;
+    $status = $video->status;
+    $done = $status === \App\Enums\VideoStatus::Selesai;
+    $stage = $status->stage();
 @endphp
 
-{{-- Prioritas ditandai pita warna di atas kartu. --}}
+{{-- Prioritas = pita warna di atas kartu (diredam kalau sudah selesai, karena tidak lagi mendesak).
+     Status = lencana besar + bilah progres 3 tahap (dikerjakan, review, selesai). --}}
 <article class="relative rounded-md bg-surface-container-high border border-outline-variant hover:border-electric-blue overflow-hidden flex flex-col transition-colors duration-state-change ease-state-change">
-    <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $priority->badgeClasses() }}">
+    <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $done ? 'bg-surface-container-low text-on-surface-variant border-b border-outline-variant' : $priority->badgeClasses() }}">
         <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>
         <span>Prioritas {{ $priority->label() }}</span>
     </div>
@@ -34,11 +38,22 @@
 
             <p class="font-body text-body-md text-on-surface-variant line-clamp-2 text-pretty">{{ $video->brief }}</p>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <x-badge-status :status="$video->status" />
-                @if ($chip)
-                    <span class="inline-flex items-center px-3 py-1 rounded-full font-label text-label-md {{ $chip['classes'] }}">{{ $chip['text'] }}</span>
-                @endif
+            <div class="flex flex-col gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-label text-label-lg shrink-0 whitespace-nowrap {{ $status->badgeClasses() }}">
+                        <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">{{ $status->icon() }}</span>
+                        {{ $status->label() }}
+                    </span>
+                    @if ($chip)
+                        <span class="inline-flex items-center px-3 py-1 rounded-full font-label text-label-md {{ $chip['classes'] }}">{{ $chip['text'] }}</span>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-3 gap-1" role="img" aria-label="Progres pengerjaan: tahap {{ $stage }} dari 3">
+                    @foreach (range(1, 3) as $step)
+                        <span class="h-1.5 rounded-full {{ $step <= $stage ? $status->progressClass() : 'bg-outline-variant' }}"></span>
+                    @endforeach
+                </div>
             </div>
         </div>
 
