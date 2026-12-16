@@ -6,7 +6,7 @@
     <section aria-label="Judul halaman" class="flex flex-col gap-1">
         <h1 class="font-headline text-headline-lg text-on-surface text-balance">Review</h1>
         <p class="font-body text-body-lg text-on-surface-variant text-pretty">
-            Hasil edit yang menunggu keputusan Anda. Yang paling mendesak ada di paling atas.
+            Hasil edit yang menunggu keputusan Anda, dikelompokkan per tanggal deadline. ACC atau minta revisi langsung dari kartunya.
         </p>
     </section>
 
@@ -17,97 +17,98 @@
             </x-empty-state>
         </article>
     @else
-        <p role="status" class="font-label text-label-lg text-on-surface tabular-nums">{{ $videos->total() }} video menunggu review</p>
+        <p role="status" class="font-label text-label-lg text-on-surface tabular-nums">{{ $videos->count() }} video menunggu review</p>
 
-        <div class="flex flex-col gap-gutter-md max-w-4xl">
-            @foreach ($videos as $video)
-                @php
-                    $chip = $video->deadlineChip();
-                    $submission = $video->logs->last(fn ($l) => $l->to_status === \App\Enums\VideoStatus::MenungguReview);
-                    $failedHere = (int) old('_review_id') === $video->id;
-                @endphp
+        <x-date-board id="review-board" :count="$groups->count()">
+            @foreach ($groups as $date => $items)
+                @php $row = $totals->get($date); @endphp
+                <x-date-column :date="$date"
+                               :done="(int) ($row->done ?? 0)"
+                               :total="(int) ($row->total ?? $items->count())">
+                    @foreach ($items as $video)
+                        @php
+                            $chip = $video->deadlineChip();
+                            $submission = $video->logs->last(fn ($l) => $l->to_status === \App\Enums\VideoStatus::MenungguReview);
+                            $failedHere = (int) old('_review_id') === $video->id;
+                        @endphp
 
-                <article class="rounded-lg bg-surface-container border border-outline-variant overflow-hidden flex flex-col">
-                    <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $video->priority->badgeClasses() }}">
-                        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>
-                        <span>Prioritas {{ $video->priority->label() }}</span>
-                    </div>
+                        <article class="rounded-md bg-surface-container-high border border-outline-variant overflow-hidden flex flex-col">
+                            <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $video->priority->badgeClasses() }}">
+                                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>
+                                <span>Prioritas {{ $video->priority->label() }}</span>
+                            </div>
 
-                    <div class="p-gutter-lg flex flex-col gap-gutter-md">
-                        <div class="flex flex-col gap-2">
-                            <h2 class="font-headline text-headline-md text-on-surface text-balance">
-                                <a href="{{ route('videos.show', $video) }}" class="rounded hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">{{ $video->title }}</a>
-                            </h2>
-                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-body text-body-sm text-on-surface-variant">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
-                                    Dikirim {{ $video->submitted_at?->diffForHumans() ?? '—' }}
-                                </span>
-                                <span class="inline-flex items-center gap-1.5">
-                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event</span>
-                                    <span class="sr-only">Deadline:</span>{{ $video->deadlineLabel() }}
-                                </span>
-                                @if ($video->revision_count > 0)
-                                    <span class="inline-flex items-center gap-1.5">
-                                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
-                                        Sudah {{ $video->revision_count }}x revisi
-                                    </span>
+                            <div class="p-gutter-md flex flex-col gap-3">
+                                <div class="flex flex-col gap-1.5">
+                                    <h4 class="font-title text-title-lg text-on-surface break-words">
+                                        <a href="{{ route('videos.show', $video) }}" class="rounded hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">{{ $video->title }}</a>
+                                    </h4>
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-body-sm text-on-surface-variant">
+                                        <span class="inline-flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                                            Dikirim {{ $video->submitted_at?->diffForHumans() ?? '—' }}
+                                        </span>
+                                        @if ($video->revision_count > 0)
+                                            <span class="inline-flex items-center gap-1">
+                                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
+                                                {{ $video->revision_count }}x revisi
+                                            </span>
+                                        @endif
+                                        @if ($chip)
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md {{ $chip['classes'] }}">{{ $chip['text'] }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                @if ($submission?->note)
+                                    <div role="note" class="rounded-md bg-surface-container-low border border-outline-variant px-3 py-2">
+                                        <p class="font-label text-label-md text-on-surface-variant">Catatan dari {{ $submission->user?->name ?? 'Editor' }}</p>
+                                        <p class="font-body text-body-md text-on-surface whitespace-pre-line break-words">{{ $submission->note }}</p>
+                                    </div>
                                 @endif
-                                @if ($chip)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md {{ $chip['classes'] }}">{{ $chip['text'] }}</span>
-                                @endif
+
+                                <details class="group">
+                                    <summary class="cursor-pointer select-none inline-flex items-center gap-1 font-label text-label-lg text-on-primary-container rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
+                                        <span class="material-symbols-outlined text-title-lg transition-transform group-open:rotate-90" aria-hidden="true">chevron_right</span>
+                                        Lihat briefing
+                                    </summary>
+                                    <p class="font-body text-body-md text-on-surface whitespace-pre-line break-words pt-2 pl-6">{{ $video->brief }}</p>
+                                </details>
+
+                                <div class="flex flex-wrap gap-2">
+                                    @if ($video->result_link)
+                                        <x-button size="sm" icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
+                                    @endif
+                                    <x-button size="sm" variant="secondary" icon="folder_open" :href="$video->drive_link" target="_blank" rel="noopener noreferrer">Bahan mentah</x-button>
+                                </div>
+
+                                <form method="POST" action="{{ route('videos.review', $video) }}" class="review-form flex flex-col gap-3 pt-3 border-t border-outline-variant">
+                                    @csrf
+                                    <input type="hidden" name="from" value="review">
+                                    <input type="hidden" name="_review_id" value="{{ $video->id }}">
+
+                                    <div class="flex flex-col gap-1.5">
+                                        <label for="note-{{ $video->id }}" class="font-label text-label-lg text-on-surface">Catatan</label>
+                                        <textarea id="note-{{ $video->id }}" name="note" rows="2" maxlength="2000"
+                                                  placeholder="Wajib diisi jika minta revisi."
+                                                  @if ($failedHere) aria-invalid="true" aria-describedby="note-{{ $video->id }}-error" @endif
+                                                  class="w-full px-3.5 py-2.5 rounded-md bg-surface-container-low border {{ $failedHere ? 'border-error' : 'border-outline' }} text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-electric-blue">{{ $failedHere ? old('note') : '' }}</textarea>
+                                        @if ($failedHere && $errors->has('note'))
+                                            <p id="note-{{ $video->id }}-error" class="font-body text-body-sm text-error">{{ $errors->first('note') }}</p>
+                                        @endif
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <x-button type="submit" name="action" value="revisi" variant="secondary" icon="replay">Revisi</x-button>
+                                        <x-button type="submit" name="action" value="acc" variant="success" icon="check_circle" data-confirm="ACC video &quot;{{ $video->title }}&quot; dan tandai selesai? Ini tidak bisa dibatalkan.">ACC</x-button>
+                                    </div>
+                                </form>
                             </div>
-                        </div>
-
-                        @if ($submission?->note)
-                            <div role="note" class="rounded-md bg-surface-container-low border border-outline-variant px-4 py-3">
-                                <p class="font-label text-label-md text-on-surface-variant">Catatan dari {{ $submission->user?->name ?? 'Editor' }}</p>
-                                <p class="font-body text-body-md text-on-surface whitespace-pre-line break-words">{{ $submission->note }}</p>
-                            </div>
-                        @endif
-
-                        <details class="group">
-                            <summary class="cursor-pointer select-none inline-flex items-center gap-1.5 font-label text-label-lg text-on-primary-container rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
-                                <span class="material-symbols-outlined text-title-lg transition-transform group-open:rotate-90" aria-hidden="true">chevron_right</span>
-                                Lihat briefing
-                            </summary>
-                            <p class="font-body text-body-md text-on-surface whitespace-pre-line break-words pt-2 pl-7">{{ $video->brief }}</p>
-                        </details>
-
-                        <div class="flex flex-wrap gap-3">
-                            @if ($video->result_link)
-                                <x-button icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
-                            @endif
-                            <x-button variant="secondary" icon="folder_open" :href="$video->drive_link" target="_blank" rel="noopener noreferrer">Bahan mentah</x-button>
-                        </div>
-
-                        <form method="POST" action="{{ route('videos.review', $video) }}" class="review-form flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
-                            @csrf
-                            <input type="hidden" name="from" value="review">
-                            <input type="hidden" name="_review_id" value="{{ $video->id }}">
-
-                            <div class="flex flex-col gap-1.5">
-                                <label for="note-{{ $video->id }}" class="font-label text-label-lg text-on-surface">Catatan</label>
-                                <textarea id="note-{{ $video->id }}" name="note" rows="2" maxlength="2000"
-                                          placeholder="Wajib diisi jika meminta revisi. Mis. tolong naikkan volume musik dan perpendek intro."
-                                          @if ($failedHere) aria-invalid="true" aria-describedby="note-{{ $video->id }}-error" @endif
-                                          class="w-full px-3.5 py-2.5 rounded-md bg-surface-container-low border {{ $failedHere ? 'border-error' : 'border-outline' }} text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-electric-blue">{{ $failedHere ? old('note') : '' }}</textarea>
-                                @if ($failedHere && $errors->has('note'))
-                                    <p id="note-{{ $video->id }}-error" class="font-body text-body-sm text-error">{{ $errors->first('note') }}</p>
-                                @endif
-                            </div>
-
-                            <div class="flex flex-wrap justify-end gap-3">
-                                <x-button type="submit" name="action" value="revisi" variant="secondary" icon="replay">Minta Revisi</x-button>
-                                <x-button type="submit" name="action" value="acc" variant="success" icon="check_circle" data-confirm="ACC video &quot;{{ $video->title }}&quot; dan tandai selesai? Ini tidak bisa dibatalkan.">ACC</x-button>
-                            </div>
-                        </form>
-                    </div>
-                </article>
+                        </article>
+                    @endforeach
+                </x-date-column>
             @endforeach
-        </div>
-
-        <x-pagination :paginator="$videos" />
+        </x-date-board>
     @endif
 @endsection
 

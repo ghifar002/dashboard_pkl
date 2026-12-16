@@ -122,72 +122,19 @@
                         {{ $isFiltered ? 'Coba ubah kata kunci atau filter, atau reset filter.' : 'Isi form di atas untuk menjadwalkan video pertama.' }}
                     </x-empty-state>
                 @else
-                    @php
-                        $today = now()->toDateString();
-                        $tomorrow = now()->addDay()->toDateString();
-                        $navBtn = 'w-9 h-9 rounded-full flex items-center justify-center bg-surface-container-high border border-outline-variant text-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-on-surface hover:border-electric-blue disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue';
-                    @endphp
-
-                    <div class="flex items-center justify-between gap-3">
-                        <p id="board-range" aria-live="polite" class="font-body text-body-sm text-on-surface-variant tabular-nums">{{ $groups->count() }} tanggal</p>
-                        <div class="flex items-center gap-2">
-                            <button type="button" data-board-nav="-1" class="{{ $navBtn }}">
-                                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_left</span>
-                                <span class="sr-only">Tanggal sebelumnya</span>
-                            </button>
-                            <button type="button" data-board-nav="1" class="{{ $navBtn }}">
-                                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
-                                <span class="sr-only">Tanggal berikutnya</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    {{-- Papan per tanggal deadline: tiga kolom terlihat sekaligus, sisanya digeser ke samping. --}}
-                    <div id="schedule-list" tabindex="0" aria-label="Papan jadwal per tanggal. Geser ke samping untuk tanggal lainnya."
-                         class="flex items-start gap-gutter-md overflow-x-auto snap-x snap-mandatory pb-3 scroll-smooth rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
+                    <x-date-board :count="$groups->count()">
                         @foreach ($groups as $date => $items)
-                            @php
-                                $day = \Illuminate\Support\Carbon::parse($date);
-                                $row = $totals->get($date);
-                                $total = (int) ($row->total ?? $items->count());
-                                $done = (int) ($row->done ?? 0);
-                                $hasOpen = $items->contains(fn ($v) => $v->status !== \App\Enums\VideoStatus::Selesai);
-                                if ($date < $today && $hasOpen) {
-                                    $tag = ['Terlambat', 'bg-error text-on-error'];
-                                } elseif ($date === $today) {
-                                    $tag = ['Hari ini', 'bg-primary text-on-primary'];
-                                } elseif ($date === $tomorrow) {
-                                    $tag = ['Besok', 'bg-warning-container text-on-warning-container'];
-                                } else {
-                                    $tag = null;
-                                }
-                            @endphp
-
-                            <section aria-labelledby="col-{{ $date }}"
-                                     class="snap-start shrink-0 basis-[88%] md:basis-[calc((100%-1rem)/2)] xl:basis-[calc((100%-2rem)/3)] min-w-0 rounded-lg bg-surface-container-low border border-outline-variant flex flex-col">
-                                <header class="flex items-center justify-between gap-2 px-gutter-md py-3 border-b border-outline-variant">
-                                    <div class="min-w-0">
-                                        <h3 id="col-{{ $date }}" class="font-title text-title-md text-on-surface">{{ $day->translatedFormat('l') }}</h3>
-                                        <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums">{{ $day->translatedFormat('d M Y') }}</p>
-                                    </div>
-                                    <div class="flex items-center gap-2 shrink-0">
-                                        @if ($tag)
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md {{ $tag[1] }}">{{ $tag[0] }}</span>
-                                        @endif
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md tabular-nums bg-surface-container-high text-on-surface border border-outline-variant" title="{{ $done }} dari {{ $total }} video selesai">
-                                            {{ $done }}/{{ $total }}<span class="sr-only"> video selesai</span>
-                                        </span>
-                                    </div>
-                                </header>
-
-                                <div class="p-gutter-sm flex flex-col gap-gutter-sm">
-                                    @foreach ($items as $video)
-                                        <x-video-card :video="$video" :selectable="true" :show-date="false" />
-                                    @endforeach
-                                </div>
-                            </section>
+                            @php $row = $totals->get($date); @endphp
+                            <x-date-column :date="$date"
+                                           :done="(int) ($row->done ?? 0)"
+                                           :total="(int) ($row->total ?? $items->count())"
+                                           :has-open="$items->contains(fn ($v) => $v->status !== \App\Enums\VideoStatus::Selesai)">
+                                @foreach ($items as $video)
+                                    <x-video-card :video="$video" :selectable="true" :show-date="false" />
+                                @endforeach
+                            </x-date-column>
                         @endforeach
-                    </div>
+                    </x-date-board>
                 @endif
             </div>
 
@@ -301,7 +248,7 @@
 
                 history.replaceState(null, '', url);
                 setMode(selectMode);
-                bindBoard();
+                window.initBoards(region);
                 region.removeAttribute('aria-busy');
                 region.classList.remove('opacity-40');
                 loading.hidden = true;
@@ -322,46 +269,6 @@
         });
         form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
 
-        // ---------- Papan per tanggal: tombol geser + keterangan rentang ----------
-        function board() { return region.querySelector('#schedule-list'); }
-
-        function boardState() {
-            var b = board();
-            if (!b) return;
-            var prev = region.querySelector('[data-board-nav="-1"]');
-            var next = region.querySelector('[data-board-nav="1"]');
-            var range = region.querySelector('#board-range');
-            prev.disabled = b.scrollLeft <= 4;
-            next.disabled = b.scrollLeft + b.clientWidth >= b.scrollWidth - 4;
-
-            var box = b.getBoundingClientRect();
-            var first = -1, last = -1;
-            Array.prototype.forEach.call(b.children, function (col, i) {
-                var r = col.getBoundingClientRect();
-                if (r.right > box.left + 8 && r.left < box.right - 8) {
-                    if (first < 0) first = i;
-                    last = i;
-                }
-            });
-            if (range && first >= 0) {
-                range.textContent = 'Tanggal ' + (first + 1) + (last > first ? '–' + (last + 1) : '') + ' dari ' + b.children.length;
-            }
-        }
-
-        function bindBoard() {
-            var b = board();
-            if (b) b.addEventListener('scroll', boardState, { passive: true });
-            boardState();
-        }
-
-        region.addEventListener('click', function (e) {
-            var btn = e.target.closest('[data-board-nav]');
-            var b = board();
-            if (!btn || !b) return;
-            b.scrollBy({ left: Number(btn.getAttribute('data-board-nav')) * (b.clientWidth + 16), behavior: 'smooth' });
-        });
-        window.addEventListener('resize', boardState);
-
         // Reset filter.
         document.addEventListener('click', function (e) {
             var r = e.target.closest('[data-reset-filters]');
@@ -375,7 +282,6 @@
         });
 
         update();
-        bindBoard();
     })();
 </script>
 @endpush

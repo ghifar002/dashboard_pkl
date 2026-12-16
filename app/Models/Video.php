@@ -92,6 +92,22 @@ class Video extends Model
             ->orderBy('id');
     }
 
+    /**
+     * Jumlah selesai dan total video per tanggal deadline (dari semua video, bukan hanya yang difilter).
+     *
+     * @param  array<int, string>  $dates  format Y-m-d
+     * @return \Illuminate\Support\Collection<string, object{total: int, done: int}>
+     */
+    public static function dateTotals(array $dates): \Illuminate\Support\Collection
+    {
+        return static::query()
+            ->whereIn('deadline', $dates)
+            ->selectRaw("deadline, count(*) as total, sum(case when status = 'selesai' then 1 else 0 end) as done")
+            ->groupBy('deadline')
+            ->get()
+            ->keyBy(fn ($row) => Carbon::parse($row->getRawOriginal('deadline'))->toDateString());
+    }
+
     // ---------- Helper tampilan ----------
 
     /** Selisih hari ke deadline: negatif = terlambat, 0 = hari ini. */

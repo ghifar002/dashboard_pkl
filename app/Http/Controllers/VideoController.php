@@ -9,7 +9,6 @@ use App\Http\Requests\VideoRequest;
 use App\Models\User;
 use App\Models\Video;
 use App\Services\VideoWorkflow;
-use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -54,13 +53,7 @@ class VideoController extends Controller
         $videos = $query->limit(300)->get();
         $groups = $videos->groupBy(fn (Video $v) => $v->deadline->toDateString());
 
-        // Jumlah selesai/total per tanggal, dihitung dari semua video (bukan hanya yang lolos filter).
-        $totals = Video::query()
-            ->whereIn('deadline', $groups->keys()->all())
-            ->selectRaw("deadline, count(*) as total, sum(case when status = 'selesai' then 1 else 0 end) as done")
-            ->groupBy('deadline')
-            ->get()
-            ->keyBy(fn ($row) => Carbon::parse($row->getRawOriginal('deadline'))->toDateString());
+        $totals = Video::dateTotals($groups->keys()->all());
 
         return view('videos.index', [
             'videos' => $videos,

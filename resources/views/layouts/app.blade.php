@@ -180,6 +180,48 @@
             });
         });
     </script>
+    <script>
+        // Papan per tanggal: tombol geser dan keterangan rentang kolom yang terlihat.
+        (function () {
+            function state(root) {
+                var b = root.querySelector('[data-board]');
+                if (!b) return;
+                var prev = root.querySelector('[data-board-nav="-1"]');
+                var next = root.querySelector('[data-board-nav="1"]');
+                var range = root.querySelector('[data-board-range]');
+                prev.disabled = b.scrollLeft <= 4;
+                next.disabled = b.scrollLeft + b.clientWidth >= b.scrollWidth - 4;
+
+                var box = b.getBoundingClientRect();
+                var first = -1, last = -1;
+                Array.prototype.forEach.call(b.children, function (col, i) {
+                    var r = col.getBoundingClientRect();
+                    if (r.right > box.left + 8 && r.left < box.right - 8) { if (first < 0) first = i; last = i; }
+                });
+                if (range && first >= 0) {
+                    range.textContent = 'Tanggal ' + (first + 1) + (last > first ? '–' + (last + 1) : '') + ' dari ' + b.children.length;
+                }
+            }
+            window.initBoards = function (scope) {
+                (scope || document).querySelectorAll('[data-board-root]').forEach(function (root) {
+                    var b = root.querySelector('[data-board]');
+                    if (b && !b.dataset.bound) {
+                        b.dataset.bound = '1';
+                        b.addEventListener('scroll', function () { state(root); }, { passive: true });
+                    }
+                    state(root);
+                });
+            };
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-board-nav]');
+                if (!btn) return;
+                var b = btn.closest('[data-board-root]').querySelector('[data-board]');
+                b.scrollBy({ left: Number(btn.getAttribute('data-board-nav')) * (b.clientWidth + 16), behavior: 'smooth' });
+            });
+            window.addEventListener('resize', function () { window.initBoards(document); });
+            document.addEventListener('DOMContentLoaded', function () { window.initBoards(document); });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>
