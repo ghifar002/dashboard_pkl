@@ -98,32 +98,6 @@
 
                 <x-button variant="secondary" icon="bar_chart" :href="route('progress')">Lihat progres lengkap</x-button>
             </article>
-
-            <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-                <header class="flex items-center gap-2.5">
-                    <span class="material-symbols-outlined text-electric-blue text-headline-md" aria-hidden="true">history</span>
-                    <h2 class="font-headline text-headline-md text-on-surface">Aktivitas terbaru</h2>
-                </header>
-
-                @if ($activity->isEmpty())
-                    <x-empty-state icon="history" title="Belum ada aktivitas" />
-                @else
-                    <ul class="flex flex-col">
-                        @foreach ($activity as $log)
-                            <li class="py-2.5 border-t first:border-t-0 border-outline-variant">
-                                <p class="font-body text-body-md text-on-surface text-pretty">
-                                    <span class="font-semibold">{{ $log->user?->name ?? 'Pengguna' }}</span>
-                                    {{ $log->from_status === null ? 'menjadwalkan' : 'mengubah ke "'.$log->to_status->label().'"' }}
-                                    @if ($log->video)
-                                        <a href="{{ route('videos.show', $log->video) }}" class="text-on-primary-container hover:underline">{{ $log->video->title }}</a>
-                                    @endif
-                                </p>
-                                <p class="font-body text-body-sm text-on-surface-variant">{{ $log->created_at->diffForHumans() }}</p>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </article>
         </div>
     </div>
 @endsection

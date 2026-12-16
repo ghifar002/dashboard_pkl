@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\VideoStatus;
 use App\Models\Video;
+use App\Models\VideoLog;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -50,9 +51,24 @@ class AppServiceProvider extends ServiceProvider
                     ->count();
             }
 
+            // Isi notifikasi: aktivitas terbaru dari orang lain.
+            // SVP melihat semua video, Editor hanya video yang ditugaskan kepadanya.
+            $notifications = collect();
+            if ($user) {
+                $notifications = VideoLog::query()
+                    ->with(['video:id,title', 'user:id,name'])
+                    ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $user->id))
+                    ->when($user->isEditor(), fn ($q) => $q->whereHas('video', fn ($v) => $v->where('assigned_to', $user->id)))
+                    ->latest()
+                    ->orderByDesc('id')
+                    ->limit(8)
+                    ->get();
+            }
+
             $view->with([
                 'attentionCount' => $count,
                 'attentionUrl' => $url,
+                'notifications' => $notifications,
             ]);
         });
     }

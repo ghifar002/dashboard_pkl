@@ -87,16 +87,7 @@
                 </button>
 
                 <div class="flex items-center gap-3 shrink-0 ml-auto">
-                    <div class="relative">
-                        <a href="{{ $attentionUrl }}"
-                           aria-label="{{ $attentionCount > 0 ? $attentionCount.' video menunggu tindakan Anda' : 'Tidak ada video yang menunggu tindakan' }}"
-                           class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-on-surface hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
-                            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
-                        </a>
-                        @if ($attentionCount > 0)
-                            <span aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">{{ $attentionCount }}</span>
-                        @endif
-                    </div>
+                    @include('layouts.partials.notification-bell')
 
                     <div role="group" aria-label="Pengaturan tema" class="inline-flex items-center gap-1 p-1 rounded-full bg-surface-container border border-outline-variant">
                         <button id="theme-light-btn" type="button" aria-label="Mode terang" aria-pressed="false"

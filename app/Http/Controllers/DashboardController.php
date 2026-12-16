@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\VideoStatus;
 use App\Models\Video;
-use App\Models\VideoLog;
 use App\Services\ProgressReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -47,17 +46,10 @@ class DashboardController extends Controller
             ->limit(4)
             ->get();
 
-        $activity = VideoLog::with(['video:id,title', 'user:id,name'])
-            ->latest()
-            ->orderByDesc('id')
-            ->limit(8)
-            ->get();
-
         return view('dashboard.svp', [
             'kpi' => $kpi,
             'awaiting' => $awaiting,
             'urgent' => $urgent,
-            'activity' => $activity,
             'today' => $progress->build('hari', $today),
         ]);
     }
