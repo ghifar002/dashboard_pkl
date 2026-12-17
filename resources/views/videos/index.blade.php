@@ -4,8 +4,8 @@
 
 @php
     $priorityOptions = \App\Enums\Priority::options();
-    // Cukup lima pilihan yang benar-benar dipakai SVP.
-    $statusOptions = [
+    // Lima tab status; jumlahnya dihitung di controller.
+    $statusTabs = [
         'aktif' => 'Belum selesai',
         'menunggu_review' => 'Perlu direview',
         'revisi' => 'Sedang direvisi',
@@ -21,47 +21,60 @@
 @endphp
 
 @section('content')
-    <section aria-label="Judul halaman" class="flex flex-col gap-1">
-        <h1 class="font-headline text-headline-lg text-on-surface text-balance">Penjadwalan Video</h1>
-        <p class="font-body text-body-lg text-on-surface-variant text-pretty">
-            Tambahkan rencana produksi video beserta briefing, tenggat waktu, dan prioritas. Begitu disimpan, tugas langsung masuk ke antrean editor.
-        </p>
+    <section aria-label="Judul halaman" class="flex flex-wrap items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1 min-w-0">
+            <h1 class="font-headline text-headline-lg text-on-surface text-balance">Penjadwalan Video</h1>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+                Semua video terjadwal, per tanggal deadline. Begitu jadwal baru disimpan, tugas langsung masuk ke antrean editor.
+            </p>
+        </div>
+        <x-button id="open-add-btn" icon="add" class="shrink-0" aria-haspopup="dialog">Tambah Jadwal</x-button>
     </section>
 
-    {{-- Form tambah --}}
-    <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
-        <header class="flex items-center gap-2.5">
-            <span class="material-symbols-outlined text-electric-blue text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">add_circle</span>
-            <h2 class="font-headline text-headline-md text-on-surface">Tambah Data Jadwal</h2>
-        </header>
+    {{-- Form tambah: jendela mengambang, latar belakang diredupkan --}}
+    <dialog id="add-dialog" aria-labelledby="add-title"
+            @if ($errors->hasAny(['title', 'brief', 'drive_link', 'priority', 'deadline'])) data-open-on-load @endif
+            class="m-auto w-[min(44rem,calc(100vw-1.5rem))] max-h-[92vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container p-0 text-on-surface shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm">
+        <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-electric-blue text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">add_circle</span>
+                    <h2 id="add-title" class="font-headline text-headline-md text-on-surface">Tambah Data Jadwal</h2>
+                </div>
+                <button type="button" data-close-dialog aria-label="Tutup"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </header>
 
-        @unless ($hasEditor)
-            <div role="alert" class="rounded-md bg-warning-container text-on-warning-container px-4 py-3 font-body text-body-md">
-                Belum ada akun Editor. Buat akun Editor lebih dulu (lihat README, bagian "Akun pengguna") agar video bisa masuk ke antrean editor.
-            </div>
-        @endunless
+            @unless ($hasEditor)
+                <div role="alert" class="rounded-md bg-warning-container text-on-warning-container px-4 py-3 font-body text-body-md">
+                    Belum ada akun Editor. Buat akun Editor lebih dulu (lihat README, bagian "Akun pengguna") agar video bisa masuk ke antrean editor.
+                </div>
+            @endunless
 
-        <form method="POST" action="{{ route('videos.store') }}" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-            @csrf
+            <form method="POST" action="{{ route('videos.store') }}" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                @csrf
 
-            <x-input name="title" label="Judul Video" required placeholder="Contoh: Review Produk Episode 02" maxlength="150" />
+                <x-input name="title" label="Judul Video" required placeholder="Contoh: Review Produk Episode 02" maxlength="150" />
 
-            <x-input name="deadline" type="date" label="Tanggal Deadline" required :value="today()->addDays(3)->toDateString()" min="{{ today()->toDateString() }}" />
+                <x-input name="deadline" type="date" label="Tanggal Deadline" required :value="today()->addDays(3)->toDateString()" min="{{ today()->toDateString() }}" />
 
-            <x-select name="priority" label="Status Video — Prioritas" required :options="$priorityOptions" value="sedang" />
+                <x-select name="priority" label="Prioritas" required :options="$priorityOptions" value="sedang" />
 
-            <x-input name="drive_link" type="url" label="Bahan Video (Link)" required class="md:col-span-2"
-                     placeholder="https://..."
-                     hint="Link dari mana saja (Google Drive, Dropbox, dll). Pastikan akses sudah dibagikan ke editor." />
+                <x-input name="drive_link" type="url" label="Bahan Video (Link)" required class="md:col-span-2"
+                         placeholder="https://..."
+                         hint="Link dari mana saja (Google Drive, Dropbox, dll). Pastikan akses sudah dibagikan ke editor." />
 
-            <x-textarea name="brief" label="Briefing" required rows="3" class="md:col-span-2"
-                        placeholder="Tuliskan arahan konsep, poin utama, durasi, dan catatan editing..." />
+                <x-textarea name="brief" label="Briefing" required rows="3" class="md:col-span-2"
+                            placeholder="Tuliskan arahan konsep, poin utama, durasi, dan catatan editing..." />
 
-            <div class="md:col-span-2 flex justify-end pt-1">
-                <x-button type="submit" icon="send">Simpan &amp; Kirim ke Editor</x-button>
-            </div>
-        </form>
-    </article>
+                <div class="md:col-span-2 flex justify-end pt-1">
+                    <x-button type="submit" icon="send">Simpan &amp; Kirim ke Editor</x-button>
+                </div>
+            </form>
+        </div>
+    </dialog>
 
     {{-- Daftar --}}
     <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
@@ -71,14 +84,26 @@
                 <h2 class="font-headline text-headline-md text-on-surface">Daftar Video Terjadwal</h2>
             </div>
             <span id="video-count" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums shrink-0">
-                {{ $videos->count() }} Video
+                {{ $videos->count() < $total ? $videos->count().' dari '.$total : $total }} Video
             </span>
         </header>
 
         <form id="filter-form" method="GET" action="{{ route('videos.index') }}" role="search" class="flex flex-col gap-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 items-end">
+            <input type="hidden" name="status" value="{{ $filters['status'] }}">
+
+            <div id="status-tabs" role="group" aria-label="Filter status" class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+                @foreach ($statusTabs as $key => $label)
+                    @php $on = $filters['status'] === $key; @endphp
+                    <button type="button" data-status-tab="{{ $key }}" aria-pressed="{{ $on ? 'true' : 'false' }}"
+                            class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full border font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue {{ $on ? 'bg-primary text-on-primary border-transparent' : 'bg-surface-container-low border-outline text-on-surface-variant hover:text-on-surface hover:border-electric-blue' }}">
+                        {{ $label }}
+                        <span class="tabular-nums px-1.5 rounded-full {{ $on ? 'bg-white/20' : 'bg-surface-container-high' }}">{{ $tabCounts[$key] ?? 0 }}</span>
+                    </button>
+                @endforeach
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
                 <x-input name="q" label="Cari" :value="$filters['q']" :old="false" placeholder="Judul atau briefing..." class="xl:col-span-2" autocomplete="off" />
-                <x-select name="status" label="Status" :options="$statusOptions" :value="$filters['status']" :old="false" />
                 <x-select name="prioritas" label="Prioritas" :options="$priorityOptions" placeholder="Semua prioritas" :value="$filters['priority']" :old="false" />
                 <x-select name="urut" label="Urutkan" :options="$sortOptions" :value="$filters['sort']" :old="false" />
             </div>
@@ -135,6 +160,14 @@
                             </x-date-column>
                         @endforeach
                     </x-date-board>
+
+                    @if ($nextLimit)
+                        <div class="flex justify-center pt-1">
+                            <x-button variant="secondary" icon="expand_more" data-more-url="{{ request()->fullUrlWithQuery(['batas' => $nextLimit]) }}">
+                                Tampilkan lebih banyak ({{ $total - $videos->count() }} video lagi)
+                            </x-button>
+                        </div>
+                    @endif
                 @endif
             </div>
 
@@ -243,6 +276,8 @@
                 region.innerHTML = newRegion.innerHTML;
                 var newCount = doc.getElementById('video-count');
                 if (newCount) countBadge.textContent = newCount.textContent;
+                var newTabs = doc.getElementById('status-tabs');
+                if (newTabs) document.getElementById('status-tabs').innerHTML = newTabs.innerHTML;
                 var newReset = doc.getElementById('filter-reset-slot');
                 if (newReset) resetSlot.innerHTML = newReset.innerHTML;
 
@@ -268,6 +303,24 @@
             if (e.target.name === 'q') { clearTimeout(timer); timer = setTimeout(apply, 300); }
         });
         form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
+
+        // Tab status: satu klik langsung menyaring.
+        document.addEventListener('click', function (e) {
+            var t = e.target.closest('[data-status-tab]');
+            if (t) { form.elements['status'].value = t.getAttribute('data-status-tab'); apply(); return; }
+            var more = e.target.closest('[data-more-url]');
+            if (more) { e.preventDefault(); load(more.getAttribute('data-more-url')); }
+        });
+
+        // ---------- Jendela Tambah Jadwal ----------
+        var dlg = document.getElementById('add-dialog');
+        document.getElementById('open-add-btn').addEventListener('click', function () {
+            if (!dlg.open) dlg.showModal();
+        });
+        dlg.addEventListener('click', function (e) {
+            if (e.target === dlg || e.target.closest('[data-close-dialog]')) dlg.close();
+        });
+        if (dlg.hasAttribute('data-open-on-load')) dlg.showModal();
 
         // Reset filter.
         document.addEventListener('click', function (e) {

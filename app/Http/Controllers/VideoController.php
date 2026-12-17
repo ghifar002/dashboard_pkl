@@ -25,6 +25,9 @@ class VideoController extends Controller
         $sort = (string) $request->query('urut', 'deadline_asc');
         $sort = in_array($sort, ['deadline_asc', 'deadline_desc'], true) ? $sort : 'deadline_asc';
 
+        $step = 120;
+        $limit = min(max((int) $request->query('batas', $step), $step), 600);
+
         $query = Video::query();
 
         if ($q !== '') {
@@ -35,28 +38,44 @@ class VideoController extends Controller
             });
         }
 
+        if (Priority::tryFrom($priority) !== null) {
+            $query->where('priority', $priority);
+        }
+
+        // Jumlah per status (ikut pencarian dan prioritas) untuk tab status.
+        $byStatus = (clone $query)->toBase()->reorder()
+            ->selectRaw('status, COUNT(*) AS c')->groupBy('status')->pluck('c', 'status');
+        $tabCounts = [
+            'semua' => (int) $byStatus->sum(),
+            'aktif' => (int) $byStatus->except(VideoStatus::Selesai->value)->sum(),
+            VideoStatus::MenungguReview->value => (int) ($byStatus[VideoStatus::MenungguReview->value] ?? 0),
+            VideoStatus::Revisi->value => (int) ($byStatus[VideoStatus::Revisi->value] ?? 0),
+            VideoStatus::Selesai->value => (int) ($byStatus[VideoStatus::Selesai->value] ?? 0),
+        ];
+
         if ($status === 'aktif') {
             $query->active();
         } elseif (VideoStatus::tryFrom($status) !== null) {
             $query->where('status', $status);
         }
 
-        if (Priority::tryFrom($priority) !== null) {
-            $query->where('priority', $priority);
-        }
+        $total = (clone $query)->count();
 
         // Urut per tanggal; di dalam satu tanggal, prioritas tinggi lebih dulu.
         $query->orderBy('deadline', $sort === 'deadline_desc' ? 'desc' : 'asc')
             ->orderByRaw("CASE priority WHEN 'tinggi' THEN 0 WHEN 'sedang' THEN 1 ELSE 2 END")
             ->orderBy('id');
 
-        $videos = $query->limit(300)->get();
+        $videos = $query->limit($limit)->get();
         $groups = $videos->groupBy(fn (Video $v) => $v->deadline->toDateString());
 
         $totals = Video::dateTotals($groups->keys()->all());
 
         return view('videos.index', [
             'videos' => $videos,
+            'total' => $total,
+            'tabCounts' => $tabCounts,
+            'nextLimit' => $total > $videos->count() && $limit < 600 ? $limit + $step : null,
             'groups' => $groups,
             'totals' => $totals,
             'hasEditor' => $this->hasEditor(),

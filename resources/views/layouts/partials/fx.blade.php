@@ -105,6 +105,11 @@
     .wave { display: inline-block; transform-origin: 70% 70%; animation: wave 2.4s ease-in-out .6s 1; }
     #notif-panel:not([hidden]) { animation: pop .18s ease-out; }
 
+    dialog[open] { animation: pop .22s cubic-bezier(.2, .7, .2, 1); }
+    dialog[open]::backdrop { animation: fade .22s ease-out; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    body:has(dialog[open]) { overflow: hidden; }
+
     @media (prefers-reduced-motion: reduce) {
         body::before, .badge-ping, .float-slow { animation: none !important; }
         *, *::before, *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
