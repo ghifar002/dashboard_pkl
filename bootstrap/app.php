@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureRole::class,
         ]);
 
+        // Di belakang tunnel/proxy (port forwarding VS Code, ngrok, hosting): pakai host dan skema asli dari header X-Forwarded-*,
+        // supaya redirect setelah login tidak kembali ke "localhost".
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
