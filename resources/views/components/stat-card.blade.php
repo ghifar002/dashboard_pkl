@@ -17,12 +17,12 @@
     ];
 @endphp
 
-<div class="relative rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex items-start gap-3 {{ $href ? 'hover:border-electric-blue transition-colors duration-state-change ease-state-change' : '' }}">
-    <span class="w-10 h-10 rounded-md flex items-center justify-center shrink-0 {{ $tones[$tone] ?? $tones['default'] }}">
+<div class="card-hover relative rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex items-start gap-3">
+    <span class="w-11 h-11 rounded-md flex items-center justify-center shrink-0 shadow-lg shadow-black/10 {{ $tones[$tone] ?? $tones['default'] }}">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">{{ $icon }}</span>
     </span>
     <div class="min-w-0">
-        <p class="font-headline text-headline-lg text-on-surface tabular-nums">{{ $value }}</p>
+        <p class="font-headline text-display-lg text-on-surface tabular-nums" @if (is_numeric($value)) data-count="{{ $value }}" @endif>{{ $value }}</p>
         @if ($href)
             <a href="{{ $href }}" class="font-label text-label-md text-on-surface-variant after:absolute after:inset-0 after:rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">{{ $label }}</a>
         @else

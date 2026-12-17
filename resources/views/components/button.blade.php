@@ -15,7 +15,7 @@
     ];
 
     $variants = [
-        'primary' => 'bg-primary text-on-primary hover:bg-electric-blue',
+        'primary' => 'bg-primary text-on-primary btn-glow',
         'secondary' => 'bg-surface-container-high border border-outline text-on-surface hover:border-electric-blue',
         'danger' => 'bg-error text-on-error hover:opacity-90',
         'success' => 'bg-success text-on-success hover:opacity-90',

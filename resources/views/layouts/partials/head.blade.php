@@ -46,20 +46,20 @@
     }
     .dark {
         color-scheme: dark;
-        --surface: 11 16 33;
-        --surface-container-low: 16 22 43;
-        --surface-container: 20 27 51;
-        --surface-container-high: 28 37 69;
+        --surface: 7 11 30;
+        --surface-container-low: 11 17 44;
+        --surface-container: 17 25 60;
+        --surface-container-high: 28 40 90;
         --on-surface: 255 255 255;
-        --on-surface-variant: 166 170 193;
-        --outline: 43 48 66;
-        --outline-variant: 30 41 75;
+        --on-surface-variant: 164 174 207;
+        --outline: 56 72 130;
+        --outline-variant: 34 47 98;
         --primary: 37 99 235;
         --on-primary: 255 255 255;
         --electric-blue: 59 130 246;
-        --primary-container: 23 46 102;
-        --on-primary-container: 216 226 255;
-        --secondary-container: 40 27 89;
+        --primary-container: 25 48 112;
+        --on-primary-container: 200 218 255;
+        --secondary-container: 44 31 98;
         --on-secondary-container: 233 221 255;
         --success: 16 185 129;
         --on-success: 5 46 30;
@@ -87,11 +87,9 @@
 
     /* Saat mode "Pilih" aktif, klik kartu memilih kartu (bukan membuka detail). */
     .select-mode .card-link::after { pointer-events: none; }
-
-    @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
-    }
 </style>
+
+@include('layouts.partials.fx')
 
 <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
 <script>

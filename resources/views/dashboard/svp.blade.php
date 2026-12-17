@@ -21,12 +21,7 @@
 @endphp
 
 @section('content')
-    <section aria-label="Judul halaman" class="flex flex-col gap-1">
-        <h1 class="font-headline text-headline-lg text-on-surface text-balance">Dashboard</h1>
-        <p class="font-body text-body-lg text-on-surface-variant text-pretty">
-            {{ now()->translatedFormat('l, d F Y') }} · yang perlu Anda tindak sekarang, dan laporan kerja editor.
-        </p>
-    </section>
+    <x-greeting subtitle="{{ now()->translatedFormat('l, d F Y') }} · yang perlu Anda tindak sekarang, dan laporan kerja editor." />
 
     {{-- Perlu tindakan sekarang (selalu kondisi terkini, tidak terpengaruh periode laporan) --}}
     <section aria-label="Perlu tindakan" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">

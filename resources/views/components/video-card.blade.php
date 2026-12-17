@@ -15,7 +15,7 @@
 
 {{-- Prioritas = pita warna di atas kartu (diredam kalau sudah selesai, karena tidak lagi mendesak).
      Status = lencana besar + bilah progres 3 tahap (dikerjakan, review, selesai). --}}
-<article class="relative rounded-md bg-surface-container-high border border-outline-variant hover:border-electric-blue overflow-hidden flex flex-col transition-colors duration-state-change ease-state-change">
+<article class="relative rounded-md bg-surface-container-high border border-outline-variant overflow-hidden flex flex-col card-hover">
     <div class="flex items-center gap-1.5 px-gutter-md py-1.5 font-label text-label-md uppercase tracking-wider {{ $done ? 'bg-surface-container-low text-on-surface-variant border-b border-outline-variant' : $priority->badgeClasses() }}">
         <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">flag</span>
         <span>Prioritas {{ $priority->label() }}</span>
@@ -52,7 +52,7 @@
 
                 <div class="grid grid-cols-3 gap-1" role="img" aria-label="Progres pengerjaan: tahap {{ $stage }} dari 3">
                     @foreach (range(1, 3) as $step)
-                        <span class="h-1.5 rounded-full {{ $step <= $stage ? $status->progressClass() : 'bg-outline-variant' }}"></span>
+                        <span class="seg-grow h-1.5 rounded-full {{ $step <= $stage ? $status->progressClass() : 'bg-outline-variant' }}" style="--i: {{ $step }}"></span>
                     @endforeach
                 </div>
             </div>

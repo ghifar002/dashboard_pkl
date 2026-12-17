@@ -22,7 +22,7 @@
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
     </button>
     @if ($attentionCount > 0)
-        <span aria-hidden="true" class="pointer-events-none absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">{{ $attentionCount }}</span>
+        <span aria-hidden="true" class="badge-ping pointer-events-none absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">{{ $attentionCount }}</span>
     @endif
 
     <div id="notif-panel" hidden

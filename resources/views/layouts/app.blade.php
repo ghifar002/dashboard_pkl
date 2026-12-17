@@ -12,7 +12,7 @@
             ['route' => 'sent', 'match' => ['sent'], 'icon' => 'outbox', 'label' => 'Terkirim'],
         ];
 
-    $linkBase = 'flex items-center gap-3 px-4 py-2.5 rounded-full font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue';
+    $linkBase = 'flex items-center gap-3 px-4 py-2.5 rounded-full font-label text-label-lg transition-all duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue';
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="dark">
@@ -34,7 +34,7 @@
                class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between p-gutter-md overflow-y-auto transition-transform duration-surface-enter ease-surface-enter">
             <div class="flex flex-col gap-gutter-lg">
                 <div class="flex items-center gap-3 px-2 pt-1">
-                    <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+                    <div class="logo-glow w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
                         <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">fast_forward</span>
                     </div>
                     <span class="font-title text-title-md text-on-surface leading-tight text-balance">{{ config('app.name') }}</span>
@@ -45,7 +45,7 @@
                         @php $active = request()->routeIs(...$item['match']); @endphp
                         <a href="{{ route($item['route']) }}"
                            @if ($active) aria-current="page" @endif
-                           class="{{ $linkBase }} {{ $active ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface' }}">
+                           class="{{ $linkBase }} {{ $active ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface hover:translate-x-0.5' }}">
                             <span class="material-symbols-outlined text-title-lg" @if ($active) style="font-variation-settings: 'FILL' 1;" @endif aria-hidden="true">{{ $item['icon'] }}</span>
                             <span>{{ $item['label'] }}</span>
                             @if (($item['badge'] ?? 0) > 0)
@@ -86,7 +86,7 @@
 
         {{-- Area utama --}}
         <div class="flex-1 min-w-0 flex flex-col">
-            <header class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface">
+            <header class="sticky top-0 z-20 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md border-b border-outline-variant/60 bg-surface/70 backdrop-blur-md">
                 <button id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Buka menu"
                         class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
                     <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
