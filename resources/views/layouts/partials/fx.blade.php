@@ -61,6 +61,18 @@
     }
     .hero-icon { background-image: linear-gradient(135deg, rgb(147 197 253), rgb(99 102 241)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
+
+    /* ---------- Warna status: merah, kuning, hijau, ungu diselaraskan dengan biru ---------- */
+    .bg-error   { background-image: linear-gradient(135deg, rgb(225 29 72), rgb(251 90 120)); }
+    .bg-success { background-image: linear-gradient(135deg, rgb(13 148 136), rgb(52 211 153)); }
+    .dark .bg-error   { background-image: linear-gradient(135deg, rgb(225 29 72), rgb(244 63 94)); box-shadow: 0 8px 20px -12px rgb(244 63 94 / .8); }
+    .bg-warning-container, .bg-success-container, .bg-secondary-container, .bg-primary-container { box-shadow: inset 0 0 0 1px rgb(var(--electric-blue) / .18); }
+    .dark .bg-warning-container   { background-image: linear-gradient(135deg, rgb(70 52 40), rgb(42 38 56)); }
+    .dark .bg-success-container   { background-image: linear-gradient(135deg, rgb(10 62 78), rgb(14 40 78)); }
+    .dark .bg-secondary-container { background-image: linear-gradient(135deg, rgb(58 62 160), rgb(36 40 110)); }
+    .dark .bg-primary-container   { background-image: linear-gradient(135deg, rgb(32 64 150), rgb(22 40 104)); }
+    .dark .bg-error\/10 { background-image: linear-gradient(135deg, rgb(244 63 94 / .16), rgb(59 130 246 / .06)); }
+
     /* ---------- Animasi ---------- */
     @keyframes drift  { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-3%, 2%, 0) scale(1.08); } }
     @keyframes rise   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

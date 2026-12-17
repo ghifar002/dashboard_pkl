@@ -32,16 +32,16 @@
         --electric-blue: 37 99 235;
         --primary-container: 219 231 255;
         --on-primary-container: 30 58 138;
-        --secondary-container: 237 229 255;
-        --on-secondary-container: 76 29 149;
+        --secondary-container: 224 231 255;
+        --on-secondary-container: 55 48 163;
         --success: 5 150 105;
         --on-success: 255 255 255;
-        --success-container: 209 250 229;
-        --on-success-container: 6 95 70;
+        --success-container: 205 244 236;
+        --on-success-container: 4 84 78;
         --warning: 217 119 6;
-        --warning-container: 254 243 199;
-        --on-warning-container: 146 64 14;
-        --error: 220 38 38;
+        --warning-container: 255 240 205;
+        --on-warning-container: 133 66 8;
+        --error: 190 18 60;
         --on-error: 255 255 255;
     }
     .dark {
@@ -59,17 +59,17 @@
         --electric-blue: 59 130 246;
         --primary-container: 25 48 112;
         --on-primary-container: 200 218 255;
-        --secondary-container: 44 31 98;
-        --on-secondary-container: 233 221 255;
-        --success: 16 185 129;
-        --on-success: 5 46 30;
-        --success-container: 11 46 43;
-        --on-success-container: 110 231 183;
-        --warning: 245 158 11;
-        --warning-container: 51 34 17;
-        --on-warning-container: 252 211 77;
-        --error: 239 68 68;
-        --on-error: 28 28 28;
+        --secondary-container: 46 50 134;
+        --on-secondary-container: 214 222 255;
+        --success: 52 211 153;
+        --on-success: 3 28 38;
+        --success-container: 9 52 66;
+        --on-success-container: 134 239 196;
+        --warning: 251 191 36;
+        --warning-container: 58 46 38;
+        --on-warning-container: 253 217 130;
+        --error: 244 63 94;
+        --on-error: 30 6 24;
     }
 
     .material-symbols-outlined {
