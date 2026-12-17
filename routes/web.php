@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('/pengaturan', [SettingsController::class, 'show'])->name('settings');
+    Route::put('/pengaturan/profil', [SettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/pengaturan/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
 
     // Detail video: SVP melihat semua, Editor hanya video yang ditugaskan kepadanya (lihat VideoPolicy).

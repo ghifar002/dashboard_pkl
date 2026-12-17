@@ -114,4 +114,46 @@ class PagesTest extends TestCase
 
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('kata-sandi-baru', $user->fresh()->password));
     }
+
+    public function test_profile_name_can_be_changed_without_password(): void
+    {
+        $user = User::factory()->editor()->create(['name' => 'Nama Lama']);
+
+        $this->actingAs($user)->put(route('settings.profile'), [
+            'name' => 'Nama Baru',
+            'email' => $user->email,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('Nama Baru', $user->fresh()->name);
+    }
+
+    public function test_changing_email_requires_the_current_password(): void
+    {
+        $user = User::factory()->editor()->create(['email' => 'lama@pkl.test']);
+
+        $this->actingAs($user)->put(route('settings.profile'), [
+            'name' => $user->name,
+            'email' => 'baru@pkl.test',
+        ])->assertSessionHasErrors('profile_password');
+
+        $this->put(route('settings.profile'), [
+            'name' => $user->name,
+            'email' => 'Baru@PKL.test',
+            'profile_password' => 'password',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('baru@pkl.test', $user->fresh()->email);
+    }
+
+    public function test_email_must_be_unique(): void
+    {
+        User::factory()->svp()->create(['email' => 'dipakai@pkl.test']);
+        $user = User::factory()->editor()->create();
+
+        $this->actingAs($user)->put(route('settings.profile'), [
+            'name' => $user->name,
+            'email' => 'dipakai@pkl.test',
+            'profile_password' => 'password',
+        ])->assertSessionHasErrors('email');
+    }
 }

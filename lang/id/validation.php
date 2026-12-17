@@ -38,6 +38,8 @@ return [
         'email' => 'Email',
         'password' => 'Kata sandi',
         'current_password' => 'Kata sandi saat ini',
+        'profile_password' => 'Kata sandi saat ini',
+        'name' => 'Nama',
         'ids' => 'Video yang dipilih',
     ],
 ];

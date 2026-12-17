@@ -5,7 +5,7 @@
 @section('content')
     <section aria-label="Judul halaman" class="flex flex-col gap-1">
         <h1 class="font-headline text-headline-lg text-on-surface text-balance">Pengaturan</h1>
-        <p class="font-body text-body-lg text-on-surface-variant text-pretty">Kelola akun Anda.</p>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty">Ubah nama, email, dan kata sandi akun Anda.</p>
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
@@ -15,20 +15,23 @@
                 <h2 class="font-headline text-headline-md text-on-surface">Profil</h2>
             </header>
 
-            <dl class="flex flex-col">
-                <div class="flex items-center justify-between gap-3 py-2.5">
-                    <dt class="font-body text-body-md text-on-surface-variant">Nama</dt>
-                    <dd class="font-title text-title-md text-on-surface">{{ auth()->user()->name }}</dd>
+            <form method="POST" action="{{ route('settings.profile') }}" class="flex flex-col gap-gutter-md">
+                @csrf
+                @method('PUT')
+
+                <x-input id="profile_name" name="name" label="Nama" required autocomplete="name" :value="auth()->user()->name" />
+                <x-input id="profile_email" name="email" type="email" label="Email" required autocomplete="email" :value="auth()->user()->email"
+                         hint="Email dipakai untuk masuk." />
+                <x-input id="profile_password" name="profile_password" type="password" label="Kata sandi saat ini" autocomplete="current-password"
+                         hint="Diisi hanya jika Anda mengganti email." />
+
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <p class="font-body text-body-md text-on-surface-variant">
+                        Peran: <span class="font-title text-title-md text-on-surface">{{ auth()->user()->role->label() }}</span>
+                    </p>
+                    <x-button type="submit" icon="save">Simpan Profil</x-button>
                 </div>
-                <div class="flex items-center justify-between gap-3 py-2.5 border-t border-outline-variant">
-                    <dt class="font-body text-body-md text-on-surface-variant">Email</dt>
-                    <dd class="font-title text-title-md text-on-surface break-all text-right">{{ auth()->user()->email }}</dd>
-                </div>
-                <div class="flex items-center justify-between gap-3 py-2.5 border-t border-outline-variant">
-                    <dt class="font-body text-body-md text-on-surface-variant">Peran</dt>
-                    <dd class="font-title text-title-md text-on-surface">{{ auth()->user()->role->label() }}</dd>
-                </div>
-            </dl>
+            </form>
         </article>
 
         <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
