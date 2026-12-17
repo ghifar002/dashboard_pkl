@@ -63,9 +63,9 @@
 
 
     /* ---------- Warna status: merah, kuning, hijau, ungu diselaraskan dengan biru ---------- */
-    .bg-error   { background-image: linear-gradient(135deg, rgb(225 29 72), rgb(251 90 120)); }
+    .bg-error   { background-image: linear-gradient(135deg, rgb(190 18 60), rgb(225 29 72)); }
     .bg-success { background-image: linear-gradient(135deg, rgb(13 148 136), rgb(52 211 153)); }
-    .dark .bg-error   { background-image: linear-gradient(135deg, rgb(225 29 72), rgb(244 63 94)); box-shadow: 0 8px 20px -12px rgb(244 63 94 / .8); }
+    .dark .bg-error   { background-image: linear-gradient(135deg, rgb(190 18 60), rgb(225 29 72)); box-shadow: 0 8px 20px -12px rgb(244 63 94 / .8); }
     .bg-warning-container, .bg-success-container, .bg-secondary-container, .bg-primary-container { box-shadow: inset 0 0 0 1px rgb(var(--electric-blue) / .18); }
     .dark .bg-warning-container   { background-image: linear-gradient(135deg, rgb(70 52 40), rgb(42 38 56)); }
     .dark .bg-success-container   { background-image: linear-gradient(135deg, rgb(10 62 78), rgb(14 40 78)); }

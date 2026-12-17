@@ -69,7 +69,7 @@
         --warning-container: 58 46 38;
         --on-warning-container: 253 217 130;
         --error: 244 63 94;
-        --on-error: 30 6 24;
+        --on-error: 255 255 255;
     }
 
     .material-symbols-outlined {
