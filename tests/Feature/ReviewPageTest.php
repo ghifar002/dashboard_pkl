@@ -29,6 +29,18 @@ class ReviewPageTest extends TestCase
             ->assertDontSee('Masih Dikerjakan');
     }
 
+    public function test_svp_can_switch_to_approved_videos(): void
+    {
+        $svp = User::factory()->svp()->create();
+        Video::factory()->create(['title' => 'Sudah Beres', 'status' => VideoStatus::Selesai->value, 'completed_at' => now()]);
+        Video::factory()->create(['title' => 'Siap Direview', 'status' => VideoStatus::MenungguReview->value, 'submitted_at' => now()]);
+
+        $this->actingAs($svp)->get(route('review.index', ['filter' => 'selesai']))
+            ->assertOk()
+            ->assertSee('Sudah Beres')
+            ->assertDontSee('Siap Direview');
+    }
+
     public function test_editor_cannot_open_review_page(): void
     {
         $editor = User::factory()->editor()->create();
