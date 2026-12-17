@@ -39,7 +39,7 @@
                 @endif
             </article>
         @elseif ($filter === 'selesai')
-            <p role="status" class="font-label text-label-lg text-on-surface tabular-nums">{{ $counts['selesai'] }} video sudah di-ACC@if ($counts['selesai'] > $videos->count()), menampilkan {{ $videos->count() }} terbaru @endif</p>
+            <p role="status" class="font-label text-label-lg text-on-surface tabular-nums">{{ $counts['selesai'] }} video sudah di-ACC @if ($counts['selesai'] > $videos->count()) (menampilkan {{ $videos->count() }} terbaru) @endif</p>
 
             <x-date-board id="review-done-board" :count="$groups->count()">
                 @foreach ($groups as $date => $items)
