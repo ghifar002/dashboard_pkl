@@ -103,7 +103,8 @@
                                         </div>
                                     </summary>
 
-                                    <div class="px-gutter-md pb-gutter-md flex flex-col gap-3">
+                                    <div class="px-gutter-md pb-gutter-md flex flex-col gap-3 cursor-pointer" data-href="{{ route('videos.show', $video) }}">
+                                <a href="{{ route('videos.show', $video) }}" class="sr-only focus:not-sr-only focus:self-start font-label text-label-lg text-on-primary-container underline">Buka halaman detail</a>
                                     @if ($submission?->note)
                                         <div role="note" class="rounded-md bg-surface-container-low border border-outline-variant px-3 py-2">
                                             <p class="font-label text-label-md text-on-surface-variant">Catatan dari {{ $submission->user?->name ?? 'Editor' }}</p>
@@ -123,7 +124,6 @@
                                         @if ($video->result_link)
                                             <x-button size="sm" icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
                                         @endif
-                                        <x-button size="sm" variant="ghost" icon="info" :href="route('videos.show', $video)">Detail</x-button>
                                     </div>
 
                                     <form method="POST" action="{{ route('videos.review', $video) }}" class="review-form flex flex-col gap-3 pt-3 border-t border-outline-variant">
@@ -161,6 +161,15 @@
 @push('scripts')
 <script>
     (function () {
+        // Kartu yang sudah dibuka: klik area kosongnya untuk pindah ke halaman detail.
+        document.addEventListener('click', function (e) {
+            var zone = e.target.closest('[data-href]');
+            if (!zone) return;
+            if (e.target.closest('a, button, input, textarea, select, label, form, summary, details details')) return;
+            if (window.getSelection && String(window.getSelection())) return; // sedang memilih teks
+            window.location.href = zone.getAttribute('data-href');
+        });
+
         // Delegasi: form review dibuat ulang saat tab berganti, jadi pasang di dokumen.
         document.addEventListener('click', function (e) {
             var btn = e.target.closest('.review-form button[name="action"]');
