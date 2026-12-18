@@ -23,7 +23,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if (config('app.force_https')) {
+        // HTTPS dipaksa bila diminta lewat .env, atau otomatis saat permintaan datang lewat tunnel/proxy HTTPS
+        // (header X-Forwarded-Proto). Akses langsung http://127.0.0.1:8000 tetap HTTP, jadi .env tidak perlu diubah-ubah.
+        $viaHttpsProxy = ! $this->app->runningInConsole()
+            && strtolower((string) request()->header('X-Forwarded-Proto')) === 'https';
+
+        if (config('app.force_https') || $viaHttpsProxy) {
             URL::forceScheme('https');
         }
 
