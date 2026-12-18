@@ -167,7 +167,7 @@
             if (!zone) return;
             if (e.target.closest('a, button, input, textarea, select, label, form, summary, details details')) return;
             if (window.getSelection && String(window.getSelection())) return; // sedang memilih teks
-            window.location.href = zone.getAttribute('data-href');
+            window.goWithPulse(zone.closest('article'), zone.getAttribute('data-href'));
         });
 
         // Delegasi: form review dibuat ulang saat tab berganti, jadi pasang di dokumen.

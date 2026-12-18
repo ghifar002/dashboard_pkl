@@ -105,6 +105,14 @@
     .wave { display: inline-block; transform-origin: 70% 70%; animation: wave 2.4s ease-in-out .6s 1; }
     #notif-panel:not([hidden]) { animation: pop .18s ease-out; }
 
+    /* Denyut saat kartu diklik untuk pindah halaman */
+    @keyframes card-go {
+        0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgb(59 130 246 / .6); }
+        35%  { transform: scale(.965); }
+        100% { transform: scale(1.012); box-shadow: 0 0 0 14px rgb(59 130 246 / 0); }
+    }
+    .card-go { animation: card-go .28s ease-out both !important; border-color: rgb(var(--electric-blue)) !important; }
+
     dialog[open] { animation: pop .22s cubic-bezier(.2, .7, .2, 1); }
     dialog[open]::backdrop { animation: fade .22s ease-out; }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -134,6 +142,28 @@
             requestAnimationFrame(step);
         });
     };
+    // Pindah halaman dengan denyut pada kartu, supaya jelas bahwa klik kartu = membuka detail.
+    var going = false;
+    window.goWithPulse = function (card, url) {
+        if (going) { return; }
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!card || reduce) { window.location.href = url; return; }
+        going = true;
+        card.classList.add('card-go');
+        setTimeout(function () { window.location.href = url; }, 260);
+        // Bila pengguna kembali lewat tombol Back (halaman dari cache), reset keadaan.
+        window.addEventListener('pageshow', function () { going = false; card.classList.remove('card-go'); }, { once: true });
+    };
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+        var a = e.target.closest('a.card-link');
+        if (!a || (a.target && a.target !== '_self')) { return; }
+        var card = a.closest('article');
+        if (!card) { return; }
+        e.preventDefault();
+        window.goWithPulse(card, a.href);
+    });
+
     document.addEventListener('DOMContentLoaded', function () { window.countUp(document); });
     document.addEventListener('swapped', function (e) { window.countUp(e.target); });
 </script>
