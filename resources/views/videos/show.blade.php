@@ -72,12 +72,17 @@
                     <p class="font-body text-body-lg text-on-surface whitespace-pre-line break-words">{{ $video->brief }}</p>
                 </div>
 
-                <div class="flex flex-wrap gap-3 pt-2 border-t border-outline-variant">
-                    <x-button variant="secondary" icon="folder_open" :href="$video->drive_link" target="_blank" rel="noopener noreferrer">Buka bahan mentah</x-button>
-                    @if ($video->result_link)
-                        <x-button icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
-                    @endif
-                </div>
+                {{-- Bahan mentah hanya untuk Editor; SVP cukup melihat hasil edit. --}}
+                @if (! $isSvp || $video->result_link)
+                    <div class="flex flex-wrap gap-3 pt-2 border-t border-outline-variant">
+                        @unless ($isSvp)
+                            <x-button variant="secondary" icon="folder_open" :href="$video->drive_link" target="_blank" rel="noopener noreferrer">Buka bahan mentah</x-button>
+                        @endunless
+                        @if ($video->result_link)
+                            <x-button icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
+                        @endif
+                    </div>
+                @endif
             </article>
 
             {{-- Catatan revisi terakhir (disorot agar Editor tidak terlewat) --}}

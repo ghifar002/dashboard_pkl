@@ -123,7 +123,6 @@
                                         @if ($video->result_link)
                                             <x-button size="sm" icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
                                         @endif
-                                        <x-button size="sm" variant="secondary" icon="folder_open" :href="$video->drive_link" target="_blank" rel="noopener noreferrer">Bahan mentah</x-button>
                                         <x-button size="sm" variant="ghost" icon="info" :href="route('videos.show', $video)">Detail</x-button>
                                     </div>
 

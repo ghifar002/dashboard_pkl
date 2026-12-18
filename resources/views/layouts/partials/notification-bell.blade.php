@@ -16,7 +16,9 @@
         : 'Notifikasi, tidak ada video yang menunggu tindakan';
 @endphp
 
-<div class="relative" id="notif-wrap">
+{{-- Di HP, panel melebar mengikuti lebar header (wrap tidak "relative"); di layar sm ke atas panel menempel di bawah lonceng. --}}
+<div class="sm:relative" id="notif-wrap">
+    <div class="relative">
     <button id="notif-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel" aria-label="{{ $bellLabel }}"
             class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-on-surface hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
@@ -24,9 +26,10 @@
     @if ($attentionCount > 0)
         <span aria-hidden="true" class="badge-ping pointer-events-none absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">{{ $attentionCount }}</span>
     @endif
+    </div>
 
     <div id="notif-panel" hidden
-         class="absolute right-0 top-12 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-lg bg-surface-container border border-outline-variant shadow-xl overflow-hidden">
+         class="absolute inset-x-3 top-full mt-2 z-50 sm:inset-x-auto sm:right-0 sm:left-auto sm:mt-0 sm:top-12 sm:w-[22rem] rounded-lg bg-surface-container border border-outline-variant shadow-xl overflow-hidden">
         <div class="px-4 py-3 border-b border-outline-variant">
             <h2 class="font-title text-title-md text-on-surface">Notifikasi</h2>
         </div>
@@ -47,12 +50,12 @@
         @if ($notifications->isEmpty())
             <p class="px-4 py-8 text-center font-body text-body-md text-on-surface-variant">Belum ada aktivitas.</p>
         @else
-            <ul class="max-h-96 overflow-y-auto">
+            <ul class="max-h-[60vh] sm:max-h-96 overflow-y-auto overscroll-contain">
                 @foreach ($notifications as $log)
                     <li class="border-t first:border-t-0 border-outline-variant">
                         <a href="{{ $log->video ? route('videos.show', $log->video) : '#' }}"
                            class="block px-4 py-3 hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
-                            <p class="font-body text-body-md text-on-surface text-pretty">
+                            <p class="font-body text-body-md text-on-surface text-pretty break-words">
                                 <span class="font-semibold">{{ $log->user?->name ?? 'Pengguna' }}</span>
                                 {{ $describe($log) }}
                                 @if ($log->video)
