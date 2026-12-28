@@ -23,6 +23,7 @@ SVP jadwalkan ──▶ baru ──▶ dikerjakan ──▶ menunggu_review ─�
 ```
 
 - **Prioritas**: Tinggi / Sedang / Rendah.
+- **SVP juga bisa mengelola pengguna** (menu *Pengguna*): menambah Editor atau SVP baru dan menghapus akun yang sudah tidak dipakai. Video dan riwayatnya tetap ada setelah akun dihapus.
 - **Editor**: melihat antrean sendiri, klik *Mulai Kerjakan*, lalu *Kirim untuk Review* (link hasil edit wajib, catatan opsional).
 - **SVP**: *Minta Revisi* (catatan wajib) atau *ACC* (catatan opsional).
 - Semua transisi dicek di server (`app/Services/VideoWorkflow.php`) dan aman dari klik ganda.

@@ -6,6 +6,7 @@
             ['route' => 'dashboard', 'match' => ['dashboard'], 'icon' => 'home', 'label' => 'Dashboard'],
             ['route' => 'videos.index', 'match' => ['videos.index', 'videos.show'], 'icon' => 'calendar_month', 'label' => 'Penjadwalan'],
             ['route' => 'review.index', 'match' => ['review.index'], 'icon' => 'rate_review', 'label' => 'Review', 'badge' => $attentionCount ?? 0],
+            ['route' => 'users.index', 'match' => ['users.index'], 'icon' => 'group', 'label' => 'Pengguna'],
         ]
         : [
             ['route' => 'dashboard', 'match' => ['dashboard', 'videos.show'], 'icon' => 'video_library', 'label' => 'Antrean Kerja'],

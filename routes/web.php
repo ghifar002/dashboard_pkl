@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EditorSentController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VideoController;
 use App\Http\Controllers\VideoWorkflowController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,11 @@ Route::middleware('auth')->group(function () {
         Route::delete('/videos/{video}', [VideoController::class, 'destroy'])->name('videos.destroy');
         Route::post('/videos/{video}/review', [VideoWorkflowController::class, 'review'])->name('videos.review');
         Route::get('/review', ReviewController::class)->name('review.index');
+
+        // Kelola pengguna: tambah/hapus Editor atau SVP.
+        Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
+        Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
+        Route::delete('/pengguna/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         // Progres sudah digabung ke Dashboard; alamat lama diarahkan ke sana.
         Route::redirect('/progres', '/dashboard');
     });
