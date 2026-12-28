@@ -139,9 +139,15 @@
         <div class="relative">
             <div id="list-region" tabindex="-1" class="flex flex-col gap-gutter-md outline-none transition-opacity duration-state-change ease-state-change">
                 @if ($videos->isEmpty())
-                    <x-empty-state icon="search_off" :title="$isFiltered ? 'Tidak ada video yang cocok' : 'Belum ada video dijadwalkan'">
-                        {{ $isFiltered ? 'Coba ubah kata kunci atau filter, atau reset filter.' : 'Isi form di atas untuk menjadwalkan video pertama.' }}
-                    </x-empty-state>
+                    @if ($tabCounts['semua'] > 0 && ! $isFiltered)
+                        <x-empty-state icon="inventory_2" title="Tidak ada video di tab ini">
+                            Ada {{ $tabCounts['semua'] }} video di tab lain. Buka tab <strong>Semua</strong> atau <strong>Selesai</strong> untuk melihatnya.
+                        </x-empty-state>
+                    @else
+                        <x-empty-state icon="search_off" :title="$isFiltered ? 'Tidak ada video yang cocok' : 'Belum ada video dijadwalkan'">
+                            {{ $isFiltered ? 'Coba ubah kata kunci atau filter, atau reset filter.' : 'Klik Tambah Jadwal di kanan atas untuk menjadwalkan video pertama.' }}
+                        </x-empty-state>
+                    @endif
                 @else
                     <x-date-board :count="$groups->count()">
                         @foreach ($groups as $date => $items)
