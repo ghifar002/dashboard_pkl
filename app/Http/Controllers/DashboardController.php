@@ -77,6 +77,7 @@ class DashboardController extends Controller
 
         $counts = [
             'aktif' => Video::query()->whereIn('status', $work)->count(),
+            'dikerjakan' => Video::query()->where('status', VideoStatus::Dikerjakan->value)->count(),
             'revisi' => Video::query()->where('status', VideoStatus::Revisi->value)->count(),
             'tinggi' => Video::query()->whereIn('status', $work)->where('priority', 'tinggi')->count(),
             'mepet' => Video::query()->whereIn('status', $work)->where('deadline', '<=', $soonLimit)->count(),
@@ -90,6 +91,7 @@ class DashboardController extends Controller
         $query = Video::query()->with('logs');
 
         match ($filter) {
+            'dikerjakan' => $query->where('status', VideoStatus::Dikerjakan->value),
             'revisi' => $query->where('status', VideoStatus::Revisi->value),
             'tinggi' => $query->whereIn('status', $work)->where('priority', 'tinggi'),
             'mepet' => $query->whereIn('status', $work)->where('deadline', '<=', $soonLimit),

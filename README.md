@@ -9,7 +9,6 @@ SVP menjadwalkan video, Editor mengerjakan, SVP me-review (revisi / ACC) — sem
 |---|---|
 | Editor bingung video mana yang prioritas | Antrean kerja diurutkan otomatis: **terlambat → prioritas tertinggi → deadline terdekat**, bernomor 1, 2, 3 |
 | Tidak tahu mana yang mepet deadline | Label "Terlambat 2 hari", "Deadline hari ini/besok", filter **Mepet deadline** |
-| Link Drive bahan tercecer | Setiap kartu video membawa link Drive-nya sendiri |
 | SVP tidak bisa memantau progres | Bagian **Laporan** di Dashboard: dikirim / di-ACC / revisi / belum beres, **per hari & per minggu**, total & per editor, plus grafik |
 | Catatan revisi tenggelam di chat | Setiap perubahan status punya **catatan** dan tersimpan di riwayat video |
 
@@ -18,7 +17,7 @@ SVP menjadwalkan video, Editor mengerjakan, SVP me-review (revisi / ACC) — sem
 ```
 SVP jadwalkan ──▶ baru ──▶ dikerjakan ──▶ menunggu_review ──▶ selesai (ACC)
 (judul, deadline,            (Editor)        (Editor kirim       ▲
- briefing, link Drive,                        link hasil edit)   │
+ briefing,                                     link hasil edit)   │
  prioritas, editor)                │                │
                                    └──── revisi ◀───┘  (SVP minta revisi, catatan wajib)
 ```
@@ -119,7 +118,7 @@ Video bisa ditugaskan ke editor mana pun lewat dropdown **Kirim ke Editor** di f
 composer test
 ```
 
-Test memakai SQLite in-memory (tidak menyentuh Supabase). Mencakup alur status, validasi link Drive,
+Test memakai SQLite in-memory (tidak menyentuh Supabase). Mencakup alur status, validasi form,
 hak akses per peran, urutan prioritas, laporan progres, dan render semua halaman.
 
 ## Keamanan
@@ -127,7 +126,7 @@ hak akses per peran, urutan prioritas, laporan progres, dan render semua halaman
 - Kata sandi di-hash (bcrypt); login dibatasi 5 percobaan/menit per email+IP.
 - Akses dicek di dua lapis: middleware peran (`role:svp` / `role:editor`) dan `VideoPolicy`
   (Editor hanya melihat & mengerjakan video yang ditugaskan kepadanya).
-- Link bahan harus **https** dari Google Drive/Docs; link hasil edit harus **https**.
+- Link hasil edit harus **https**. Bahan mentah dikirim offline (SSD/flash disk), jadi tidak ada kolom link bahan.
 - Migrasi mengaktifkan **Row Level Security** di semua tabel Supabase tanpa policy, sehingga data
   tidak bisa dibaca lewat REST API publik Supabase. Laravel tetap bisa akses karena memakai role
   `postgres` (pemilik tabel). **Jangan** memakai role database lain tanpa `BYPASSRLS`, dan

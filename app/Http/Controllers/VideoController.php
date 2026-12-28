@@ -92,7 +92,6 @@ class VideoController extends Controller
             ->where('created_by', $request->user()->id)
             ->where('title', $data['title'])
             ->where('brief', $data['brief'])
-            ->where('drive_link', $data['drive_link'])
             ->where('created_at', '>=', now()->subMinutes(2))
             ->exists();
 

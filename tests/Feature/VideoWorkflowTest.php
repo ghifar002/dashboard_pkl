@@ -18,7 +18,6 @@ class VideoWorkflowTest extends TestCase
         return array_merge([
             'title' => 'Review Produk Episode 01',
             'brief' => 'Fokus pada unboxing detail.',
-            'drive_link' => 'https://drive.google.com/drive/folders/abc123',
             'priority' => 'tinggi',
             'deadline' => now()->addDays(2)->toDateString(),
             'assigned_to' => $editor->id,
@@ -40,22 +39,6 @@ class VideoWorkflowTest extends TestCase
         $this->assertSame($editor->id, $video->assigned_to);
         $this->assertSame($svp->id, $video->created_by);
         $this->assertDatabaseHas('video_logs', ['video_id' => $video->id, 'to_status' => 'baru']);
-    }
-
-    public function test_link_can_be_any_http_or_https_url_but_not_other_schemes(): void
-    {
-        $svp = User::factory()->svp()->create();
-        $editor = User::factory()->editor()->create();
-
-        $this->actingAs($svp)
-            ->post(route('videos.store'), $this->payload($editor, ['drive_link' => 'https://example.com/folder']))
-            ->assertSessionHasNoErrors();
-
-        $this->actingAs($svp)
-            ->post(route('videos.store'), $this->payload($editor, ['drive_link' => 'javascript:alert(1)']))
-            ->assertSessionHasErrors('drive_link');
-
-        $this->assertSame(1, Video::count());
     }
 
     public function test_new_schedule_cannot_have_a_past_deadline(): void

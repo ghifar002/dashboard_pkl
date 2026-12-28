@@ -41,7 +41,6 @@ class DemoSeeder extends Seeder
             $video = $workflow->create([
                 'title' => $title,
                 'brief' => $brief,
-                'drive_link' => 'https://drive.google.com/drive/folders/demo-'.str($title)->slug(),
                 'priority' => $priority,
                 'deadline' => now()->addDays($days)->toDateString(),
                 'assigned_to' => $editor->id,

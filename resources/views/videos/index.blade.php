@@ -33,7 +33,7 @@
 
     {{-- Form tambah: jendela mengambang, latar belakang diredupkan --}}
     <dialog id="add-dialog" aria-labelledby="add-title"
-            @if ($errors->hasAny(['title', 'brief', 'drive_link', 'priority', 'deadline'])) data-open-on-load @endif
+            @if ($errors->hasAny(['title', 'brief', 'priority', 'deadline'])) data-open-on-load @endif
             class="m-auto w-[min(44rem,calc(100vw-1.5rem))] max-h-[92vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container p-0 text-on-surface shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm">
         <div class="p-gutter-lg flex flex-col gap-gutter-lg">
             <header class="flex items-center justify-between gap-3">
@@ -61,10 +61,6 @@
                 <x-input name="deadline" type="date" label="Tanggal Deadline" required :value="today()->addDays(3)->toDateString()" min="{{ today()->toDateString() }}" />
 
                 <x-select name="priority" label="Prioritas" required :options="$priorityOptions" value="sedang" />
-
-                <x-input name="drive_link" type="url" label="Bahan Video (Link)" required class="md:col-span-2"
-                         placeholder="https://..."
-                         hint="Link dari mana saja (Google Drive, Dropbox, dll). Pastikan akses sudah dibagikan ke editor." />
 
                 <x-textarea name="brief" label="Briefing" required rows="3" class="md:col-span-2"
                             placeholder="Tuliskan arahan konsep, poin utama, durasi, dan catatan editing..." />

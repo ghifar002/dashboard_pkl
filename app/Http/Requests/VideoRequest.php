@@ -26,9 +26,6 @@ class VideoRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:150'],
             'brief' => ['required', 'string', 'max:3000'],
-            // Link dari mana saja (Drive, Dropbox, WeTransfer, dll). Hanya http/https
-            // agar tidak ada link berbahaya seperti javascript:.
-            'drive_link' => ['required', 'string', 'max:500', 'url:http,https'],
             'priority' => ['required', Rule::enum(Priority::class)],
             'deadline' => $deadline,
         ];

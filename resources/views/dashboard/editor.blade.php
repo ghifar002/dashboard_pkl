@@ -5,6 +5,7 @@
 @php
     $tabs = [
         'aktif' => 'Semua aktif',
+        'dikerjakan' => 'Sedang dikerjakan',
         'revisi' => 'Revisi',
         'tinggi' => 'Prioritas tinggi',
         'mepet' => 'Mepet deadline',
@@ -12,6 +13,7 @@
 
     $emptyText = [
         'aktif' => 'Tidak ada video di antrean. Tugas baru dari SVP akan muncul di sini.',
+        'dikerjakan' => 'Belum ada video yang sedang Anda kerjakan. Klik Mulai Kerjakan pada video di antrean.',
         'revisi' => 'Tidak ada video yang perlu direvisi.',
         'tinggi' => 'Tidak ada video berprioritas tinggi saat ini.',
         'mepet' => 'Tidak ada video yang deadline-nya dalam 2 hari ke depan.',

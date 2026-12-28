@@ -37,7 +37,6 @@ class PagesTest extends TestCase
         $video = $workflow->create([
             'title' => 'Video Uji',
             'brief' => 'Briefing uji.',
-            'drive_link' => 'https://drive.google.com/drive/folders/uji',
             'priority' => 'tinggi',
             'deadline' => now()->addDay()->toDateString(),
             'assigned_to' => $editor->id,
