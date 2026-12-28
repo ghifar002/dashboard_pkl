@@ -72,9 +72,15 @@
                     <p class="font-body text-body-lg text-on-surface whitespace-pre-line break-words">{{ $video->brief }}</p>
                 </div>
 
-                @if ($video->result_link)
+                {{-- Bahan mentah (bila dikirim online) hanya untuk Editor; SVP cukup melihat hasil edit. --}}
+                @if (($video->drive_link && ! $isSvp) || $video->result_link)
                     <div class="flex flex-wrap gap-3 pt-2 border-t border-outline-variant">
-                        <x-button icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
+                        @if ($video->drive_link && ! $isSvp)
+                            <x-button variant="secondary" icon="folder_open" :href="$video->drive_link" target="_blank" rel="noopener noreferrer">Buka bahan mentah</x-button>
+                        @endif
+                        @if ($video->result_link)
+                            <x-button icon="movie" :href="$video->result_link" target="_blank" rel="noopener noreferrer">Buka hasil edit</x-button>
+                        @endif
                     </div>
                 @endif
             </article>
@@ -166,7 +172,7 @@
 
                 {{-- Ubah jadwal / hapus --}}
                 <article class="{{ $card }}">
-                    <details @if ($errors->hasAny(['title', 'brief', 'priority', 'deadline'])) open @endif>
+                    <details @if ($errors->hasAny(['title', 'brief', 'drive_link', 'priority', 'deadline'])) open @endif>
                         <summary class="cursor-pointer select-none flex items-center gap-2.5 font-headline text-headline-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue rounded">
                             <span class="material-symbols-outlined text-electric-blue text-headline-md" aria-hidden="true">tune</span>
                             Ubah jadwal atau hapus
@@ -183,6 +189,7 @@
                                     <x-input name="title" label="Judul Video" required :value="$video->title" maxlength="150" />
                                     <x-input name="deadline" type="date" label="Tanggal Deadline" required :value="$video->deadline->toDateString()" />
                                     <x-select name="priority" label="Status Video — Prioritas" required :options="\App\Enums\Priority::options()" :value="$video->priority->value" />
+                                    <x-input name="drive_link" type="url" label="Link Bahan Mentah (opsional)" :value="$video->drive_link" class="md:col-span-2" placeholder="https://..." />
                                     <x-textarea name="brief" label="Briefing" required rows="3" :value="$video->brief" class="md:col-span-2" />
 
                                     <div class="md:col-span-2 flex justify-end">

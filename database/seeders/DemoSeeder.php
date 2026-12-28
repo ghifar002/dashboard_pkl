@@ -37,10 +37,12 @@ class DemoSeeder extends Seeder
             ['Highlight Event Akhir Tahun', 'Durasi maksimal 60 detik, ritme cepat, tambahkan logo di pojok kanan atas.', Priority::Tinggi, -1, 'dikerjakan'],
         ];
 
-        foreach ($samples as [$title, $brief, $priority, $days, $target]) {
+        foreach ($samples as $i => [$title, $brief, $priority, $days, $target]) {
             $video = $workflow->create([
                 'title' => $title,
                 'brief' => $brief,
+                // Sebagian bahan dikirim online, sebagian offline (tanpa link).
+                'drive_link' => $i % 2 === 0 ? 'https://drive.google.com/drive/folders/demo-'.str($title)->slug() : null,
                 'priority' => $priority,
                 'deadline' => now()->addDays($days)->toDateString(),
                 'assigned_to' => $editor->id,

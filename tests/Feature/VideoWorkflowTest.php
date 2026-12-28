@@ -41,6 +41,29 @@ class VideoWorkflowTest extends TestCase
         $this->assertDatabaseHas('video_logs', ['video_id' => $video->id, 'to_status' => 'baru']);
     }
 
+    public function test_raw_material_link_is_optional_but_must_be_http_or_https(): void
+    {
+        $svp = User::factory()->svp()->create();
+        $editor = User::factory()->editor()->create();
+
+        // Tanpa link (bahan dikirim offline): boleh.
+        $this->actingAs($svp)
+            ->post(route('videos.store'), $this->payload($editor))
+            ->assertSessionHasNoErrors();
+
+        // Dengan link http/https: boleh.
+        $this->actingAs($svp)
+            ->post(route('videos.store'), $this->payload($editor, ['title' => 'Dengan Link', 'drive_link' => 'https://example.com/folder']))
+            ->assertSessionHasNoErrors();
+
+        // Skema lain: ditolak.
+        $this->actingAs($svp)
+            ->post(route('videos.store'), $this->payload($editor, ['title' => 'Link Jahat', 'drive_link' => 'javascript:alert(1)']))
+            ->assertSessionHasErrors('drive_link');
+
+        $this->assertSame(2, Video::count());
+    }
+
     public function test_new_schedule_cannot_have_a_past_deadline(): void
     {
         $svp = User::factory()->svp()->create();

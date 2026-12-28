@@ -17,7 +17,7 @@ SVP menjadwalkan video, Editor mengerjakan, SVP me-review (revisi / ACC) — sem
 ```
 SVP jadwalkan ──▶ baru ──▶ dikerjakan ──▶ menunggu_review ──▶ selesai (ACC)
 (judul, deadline,            (Editor)        (Editor kirim       ▲
- briefing,                                     link hasil edit)   │
+ briefing, link bahan (opsional),              link hasil edit)   │
  prioritas, editor)                │                │
                                    └──── revisi ◀───┘  (SVP minta revisi, catatan wajib)
 ```
@@ -126,7 +126,7 @@ hak akses per peran, urutan prioritas, laporan progres, dan render semua halaman
 - Kata sandi di-hash (bcrypt); login dibatasi 5 percobaan/menit per email+IP.
 - Akses dicek di dua lapis: middleware peran (`role:svp` / `role:editor`) dan `VideoPolicy`
   (Editor hanya melihat & mengerjakan video yang ditugaskan kepadanya).
-- Link hasil edit harus **https**. Bahan mentah dikirim offline (SSD/flash disk), jadi tidak ada kolom link bahan.
+- Link hasil edit harus **https**. Link bahan mentah bersifat **opsional** (bahan kadang dikirim offline lewat SSD/flash disk) dan, bila diisi, harus http/https.
 - Migrasi mengaktifkan **Row Level Security** di semua tabel Supabase tanpa policy, sehingga data
   tidak bisa dibaca lewat REST API publik Supabase. Laravel tetap bisa akses karena memakai role
   `postgres` (pemilik tabel). **Jangan** memakai role database lain tanpa `BYPASSRLS`, dan

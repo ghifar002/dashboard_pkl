@@ -62,12 +62,23 @@
             <div class="relative z-10">{{ $actions }}</div>
         @endif
 
-        @if ($showDate)
-            <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-outline-variant">
-                <div class="flex items-center gap-2 text-on-surface-variant">
-                    <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">event</span>
-                    <span class="font-mono text-mono-sm tabular-nums"><span class="sr-only">Deadline: </span>{{ $video->deadlineLabel() }}</span>
-                </div>
+        @if ($showDate || $video->drive_link)
+            <div class="flex flex-wrap items-center {{ $showDate ? 'justify-between' : 'justify-end' }} gap-3 pt-3 border-t border-outline-variant">
+                @if ($showDate)
+                    <div class="flex items-center gap-2 text-on-surface-variant">
+                        <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">event</span>
+                        <span class="font-mono text-mono-sm tabular-nums"><span class="sr-only">Deadline: </span>{{ $video->deadlineLabel() }}</span>
+                    </div>
+                @endif
+                @if ($video->drive_link)
+                    <a href="{{ $video->drive_link }}" target="_blank" rel="noopener noreferrer"
+                       class="relative z-10 inline-flex items-center gap-1.5 text-on-primary-container hover:underline font-label text-label-md rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+                        <span>Bahan Video</span>
+                        <span class="material-symbols-outlined text-body-md" aria-hidden="true">open_in_new</span>
+                        <span class="sr-only">(buka di tab baru)</span>
+                    </a>
+                @endif
             </div>
         @endif
     </div>

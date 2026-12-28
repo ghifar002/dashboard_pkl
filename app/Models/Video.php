@@ -25,6 +25,7 @@ class Video extends Model
     protected $fillable = [
         'title',
         'brief',
+        'drive_link',
         'priority',
         'deadline',
         'assigned_to',

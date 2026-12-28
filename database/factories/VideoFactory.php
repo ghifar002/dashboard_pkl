@@ -20,6 +20,7 @@ class VideoFactory extends Factory
         return [
             'title' => fake()->sentence(3),
             'brief' => fake()->paragraph(),
+            'drive_link' => fake()->boolean() ? 'https://drive.google.com/drive/folders/'.fake()->bothify('????####') : null,
             'priority' => Priority::Sedang,
             'status' => VideoStatus::Baru,
             'deadline' => now()->addDays(3)->toDateString(),
